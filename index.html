@@ -1,0 +1,1473 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f8f9fc">
+<title>BDSM 人格向量 · 多维度属性测试 v2</title>
+<style>
+:root{--bg:#f8f9fc;--surface:#ffffff;--surface2:#f1f3f8;--border:#e2e5ee;--accent:#7c3aed;--accent2:#db2777;--accent3:#0284c7;--text:#1e293b;--muted:#64748b;--red:#dc2626;--green:#059669;--yellow:#d97706;--radius:14px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'PingFang SC','Microsoft YaHei',system-ui,sans-serif;min-height:100vh;line-height:1.6}
+.container{max-width:780px;margin:0 auto;padding:2rem 1.2rem 4rem}
+.hero{text-align:center;padding:3rem 1rem 2rem}
+.hero-badge{display:inline-block;background:linear-gradient(135deg,#7c3aed,#db2777);color:#fff;font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;padding:.3em .9em;border-radius:99px;margin-bottom:1rem}
+.hero h1{font-size:2.2rem;font-weight:800;background:linear-gradient(135deg,#7c3aed 0%,#db2777 50%,#0284c7 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:.5rem}
+.hero p{color:var(--muted);font-size:.95rem;max-width:480px;margin:0 auto}
+.tabs{display:flex;gap:.5rem;background:var(--surface);border-radius:var(--radius);padding:.4rem;margin-bottom:2rem}
+.tab-btn{flex:1;padding:.6rem;border:none;border-radius:10px;background:transparent;color:var(--muted);cursor:pointer;font-size:.9rem;font-weight:600;transition:all .2s;font-family:inherit}
+.tab-btn.active{background:var(--surface2);color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.section-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.4rem;margin-bottom:1.2rem}
+.section-label{font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#7c3aed;margin-bottom:.8rem}
+.question-block{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.4rem;margin-bottom:1rem;transition:border-color .2s}
+.question-block:hover{border-color:rgba(192,132,252,.4)}
+.q-num{font-size:.72rem;color:var(--accent);font-weight:700;letter-spacing:.08em;margin-bottom:.5rem}
+.q-text{font-size:1rem;font-weight:500;margin-bottom:1.1rem;color:var(--text)}
+.options{display:flex;gap:.5rem;flex-wrap:wrap}
+.opt-btn{flex:1;min-width:80px;padding:.55rem .4rem;border:1.5px solid var(--border);border-radius:10px;background:transparent;color:var(--muted);font-size:.82rem;cursor:pointer;transition:all .15s;text-align:center;font-family:inherit;line-height:1.4}
+.opt-btn:hover{border-color:var(--accent);color:var(--text)}
+.opt-btn.sel0{border-color:var(--accent);background:rgba(124,58,237,.08);color:var(--accent);font-weight:600}
+.opt-btn.sel1{border-color:var(--accent2);background:rgba(219,39,119,.08);color:var(--accent2);font-weight:600}
+.opt-btn.sel2{border-color:var(--accent3);background:rgba(2,132,199,.08);color:var(--accent3);font-weight:600}
+.opt-btn.sel3{border-color:var(--yellow);background:rgba(217,119,6,.08);color:var(--yellow);font-weight:600}
+.gender-grid{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+.gender-grid .opt-btn{flex:unset}
+.progress-bar-wrap{height:4px;background:var(--border);border-radius:99px;margin-bottom:1.5rem;overflow:hidden}
+.progress-bar-fill{height:100%;background:linear-gradient(90deg,#7c3aed,#db2777);border-radius:99px;transition:width .3s ease}
+.progress-label{text-align:right;font-size:.75rem;color:var(--muted);margin-bottom:.3rem}
+.submit-btn{width:100%;padding:1rem;background:linear-gradient(135deg,#7c3aed,#db2777);border:none;border-radius:var(--radius);color:#fff;font-size:1.05rem;font-weight:700;cursor:pointer;margin-top:1rem;transition:opacity .2s,transform .15s;letter-spacing:.05em;font-family:inherit}
+.submit-btn:hover{opacity:.9;transform:translateY(-1px)}
+.submit-btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.result-hero{text-align:center;padding:2rem 0 1.5rem}
+.archetype-badge{display:inline-block;padding:.5rem 1.6rem;background:linear-gradient(135deg,#7c3aed 0%,#db2777 60%,#0284c7 100%);border-radius:99px;font-size:1.5rem;font-weight:800;letter-spacing:.05em;margin-bottom:.8rem}
+.archetype-desc{color:var(--muted);font-size:.95rem;max-width:500px;margin:0 auto;line-height:1.8}
+.dimension-row{display:flex;align-items:center;gap:.8rem;margin-bottom:.8rem}
+.dim-label{width:110px;font-size:.82rem;color:var(--muted);flex-shrink:0}
+.dim-label.right{text-align:right}
+.dim-bar-bg{flex:1;height:10px;background:var(--surface2);border-radius:99px;overflow:hidden}
+.dim-bar-fill{height:100%;border-radius:99px;transition:width 1s cubic-bezier(.2,.8,.3,1)}
+.dim-val{width:42px;font-size:.82rem;font-weight:700;text-align:right}
+.dim-axis{display:flex;justify-content:space-between;font-size:.7rem;color:var(--muted);margin-bottom:.3rem}
+.tag-row{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.5rem}
+.tag{padding:.3em .8em;border-radius:99px;font-size:.78rem;font-weight:600;border:1px solid}
+.tp{border-color:var(--accent);color:var(--accent);background:rgba(124,58,237,.06)}
+.tpk{border-color:var(--accent2);color:var(--accent2);background:rgba(219,39,119,.06)}
+.tb{border-color:var(--accent3);color:var(--accent3);background:rgba(2,132,199,.06)}
+.ty{border-color:var(--yellow);color:var(--yellow);background:rgba(217,119,6,.06)}
+.tg{border-color:var(--green);color:var(--green);background:rgba(5,150,105,.06)}
+.tr{border-color:var(--red);color:var(--red);background:rgba(220,38,38,.06)}
+.share-row{display:flex;gap:.6rem;margin-top:.6rem}
+.share-input{flex:1;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:.55rem .8rem;color:var(--text);font-size:.8rem;outline:none;font-family:inherit}
+.copy-btn{padding:.55rem 1.1rem;background:var(--surface2);border:1px solid var(--accent);border-radius:10px;color:var(--accent);font-size:.82rem;font-weight:600;cursor:pointer;transition:all .15s;white-space:nowrap;font-family:inherit}
+.copy-btn:hover{background:rgba(192,132,252,.15)}
+.copy-btn.copied{border-color:var(--green);color:var(--green);background:rgba(52,211,153,.1)}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.stat-card{background:var(--surface2);border-radius:10px;padding:1rem;text-align:center}
+.stat-num{font-size:1.8rem;font-weight:800}
+.stat-lbl{font-size:.75rem;color:var(--muted);margin-top:.2rem}
+.retake-btn{display:block;width:100%;margin-top:1rem;padding:.75rem;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);color:var(--muted);font-size:.9rem;font-weight:600;cursor:pointer;transition:all .2s;text-align:center;font-family:inherit}
+.retake-btn:hover{border-color:var(--accent);color:var(--accent)}
+.hidden{display:none!important}
+.shared-banner{background:rgba(124,58,237,.06);border:1px solid #7c3aed;border-radius:10px;padding:.8rem 1rem;font-size:.85rem;color:#7c3aed;margin-bottom:1rem;text-align:center}
+canvas{display:block;margin:0 auto}
+#insightContent ul{list-style:none;padding:0!important}
+#insightContent li{position:relative;padding-left:1.2rem;margin-bottom:.3rem}
+#insightContent li::before{content:'•';position:absolute;left:0;color:var(--accent);font-weight:700}
+/* ── Mobile responsive ── */
+@media(max-width:500px){
+  .container{padding:1rem .8rem 3rem}
+  .hero{padding:2rem .5rem 1.5rem}
+  .hero h1{font-size:1.5rem}
+  .hero p{font-size:.85rem}
+  .hero-badge{font-size:.65rem;padding:.25em .7em}
+  .tabs{gap:.3rem;padding:.3rem}
+  .tab-btn{font-size:.78rem;padding:.5rem .3rem}
+  .section-card{padding:1rem .9rem;border-radius:12px}
+  .question-block{padding:1rem;border-radius:12px}
+  .q-text{font-size:.92rem;margin-bottom:.9rem}
+  .options{flex-direction:column;gap:.4rem}
+  .opt-btn{min-width:unset;width:100%;padding:.6rem .7rem;font-size:.83rem;text-align:left;line-height:1.5}
+  .gender-grid{grid-template-columns:1fr;gap:.4rem}
+  .gender-grid .opt-btn{flex:unset}
+  .dimension-row{gap:.4rem}
+  .dim-label{width:52px;font-size:.68rem}
+  .dim-val{width:36px;font-size:.75rem}
+  .dim-axis{font-size:.62rem}
+  .stat-grid{grid-template-columns:1fr 1fr;gap:.6rem}
+  .stat-card{padding:.8rem}
+  .stat-num{font-size:1.4rem}
+  .share-row{flex-direction:column;gap:.4rem}
+  .share-input{font-size:.78rem}
+  .copy-btn{width:100%;text-align:center}
+  .archetype-badge{font-size:1.2rem;padding:.4rem 1.2rem}
+  .archetype-desc{font-size:.88rem}
+  canvas{width:100%!important;height:auto!important}
+  .section-label{font-size:.68rem}
+  .tag{font-size:.72rem;padding:.25em .65em}
+  #page-about .section-card:last-child div[style*="grid-template-columns"]{grid-template-columns:1fr!important}
+}
+@media(max-width:374px){
+  .hero h1{font-size:1.3rem}
+  .opt-btn{font-size:.8rem;padding:.55rem .6rem}
+  .archetype-badge{font-size:1.05rem;padding:.35rem 1rem}
+}
+::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:#f1f3f8}::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:99px}
+</style>
+</head>
+<body>
+<div class="container">
+
+<div style="text-align:center;padding:1.5rem 1rem 0">
+  <div style="display:inline-flex;align-items:center;gap:.8rem;background:linear-gradient(135deg,rgba(124,58,237,.06),rgba(219,39,119,.06));border:1px solid rgba(124,58,237,.15);border-radius:12px;padding:.55rem 1.2rem">
+    <span style="font-size:1.05rem;font-weight:700;background:linear-gradient(135deg,#7c3aed,#db2777);-webkit-background-clip:text;-webkit-text-fill-color:transparent">BonDed SMell</span>
+    <span style="color:var(--muted);font-size:.82rem">缠香出品</span>
+  </div>
+</div>
+
+<div class="hero">
+  <div class="hero-badge">🔮 多维度属性测试</div>
+  <h1>BDSM 人格向量</h1>
+  <p>通过 50 道问题，从多个维度精准定位你的属性倾向<br>结果可分享 · 数据长期有效</p>
+  <div id="qrCodeArea" style="margin-top:1.2rem;display:flex;flex-direction:column;align-items:center;gap:.4rem">
+    <img id="qrImg" src="qrcode_for_gh_c9336976291d_258%20(3).jpg" alt="公众号二维码" style="width:120px;height:120px;border-radius:10px;border:1px solid var(--border)" onerror="this.parentElement.style.display='none'">
+    <span style="font-size:.75rem;color:var(--muted)">关注公众号获取更多内容</span>
+  </div>
+</div>
+
+<div class="tabs">
+  <button class="tab-btn active" onclick="switchTab('test')" id="tab-test">📋 开始测试</button>
+  <button class="tab-btn" onclick="switchTab('about')" id="tab-about">ℹ️ 维度说明</button>
+  <button class="tab-btn" onclick="switchTab('brand')" id="tab-brand">🏠 关于我们</button>
+</div>
+
+<!-- TEST PAGE -->
+<div id="page-test">
+  <div class="progress-label" id="progressLabel">0 / 50 题已完成</div>
+  <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progressFill" style="width:0%"></div></div>
+  <div id="questions-container"></div>
+  <button class="submit-btn" id="submitBtn" onclick="submitTest()" disabled>查看我的结果 →</button>
+</div>
+
+<!-- RESULT PAGE -->
+<div id="page-result" class="hidden">
+  <div id="sharedBanner" class="shared-banner hidden">👀 这是 Ta 的测试结果 · <a href="?" style="color:inherit">点此参加测试</a></div>
+  <div class="result-hero">
+    <div class="archetype-badge" id="archetypeName">——</div>
+    <p class="archetype-desc" id="archetypeDesc">——</p>
+  </div>
+
+  <div id="insightSection" class="section-card" style="display:none">
+    <div class="section-label">🔮 原型解读</div>
+    <div id="insightContent"></div>
+  </div>
+
+  <div id="dimInsightSection" class="section-card" style="display:none">
+    <div class="section-label">💡 维度解读</div>
+    <div id="dimInsightContent"></div>
+  </div>
+
+  <div id="matchSection" class="section-card" style="display:none">
+    <div class="section-label">💘 最佳匹配</div>
+    <div id="matchContent"></div>
+  </div>
+
+  <div class="section-card" id="chemistrySection" style="display:none">
+    <div class="section-label">⚡ 化学反应</div>
+    <div id="chemistryContent"></div>
+  </div>
+
+  <div class="section-card">
+    <div class="section-label">维度向量</div>
+    <div style="margin-bottom:1.4rem">
+      <div class="dim-axis"><span style="color:#7c3aed">▲ 支配 Dominant</span><span style="color:#db2777">服从 Submissive ▲</span></div>
+      <div class="dimension-row">
+        <div class="dim-label right" style="color:#7c3aed">D <span id="val-d">0%</span></div>
+        <div class="dim-bar-bg"><div class="dim-bar-fill" id="bar-d" style="background:linear-gradient(90deg,#6d28d9,#7c3aed);width:0%"></div></div>
+        <div style="width:20px;text-align:center;color:var(--border);font-weight:700">·</div>
+        <div class="dim-bar-bg"><div class="dim-bar-fill" id="bar-s" style="background:linear-gradient(90deg,#be185d,#db2777);width:0%"></div></div>
+        <div class="dim-label" style="color:#db2777"><span id="val-s">0%</span> s</div>
+      </div>
+    </div>
+    <div style="margin-bottom:1.4rem">
+      <div class="dim-axis"><span style="color:#dc2626">▲ 施虐 Sadist</span><span style="color:#0284c7">受虐 Masochist ▲</span></div>
+      <div class="dimension-row">
+        <div class="dim-label right" style="color:#dc2626">S <span id="val-sa">0%</span></div>
+        <div class="dim-bar-bg"><div class="dim-bar-fill" id="bar-sa" style="background:linear-gradient(90deg,#b91c1c,#dc2626);width:0%"></div></div>
+        <div style="width:20px;text-align:center;color:var(--border);font-weight:700">·</div>
+        <div class="dim-bar-bg"><div class="dim-bar-fill" id="bar-m" style="background:linear-gradient(90deg,#0369a1,#0284c7);width:0%"></div></div>
+        <div class="dim-label" style="color:#0284c7"><span id="val-m">0%</span> M</div>
+      </div>
+    </div>
+    <div style="margin-bottom:1.4rem">
+      <div class="dim-axis"><span>纯上位 Top-only</span><span>双面 Switch</span><span>纯下位 Bottom-only</span></div>
+      <div class="dimension-row">
+        <div class="dim-label right" style="color:var(--muted)">双面</div>
+        <div class="dim-bar-bg"><div class="dim-bar-fill" id="bar-switch" style="background:linear-gradient(90deg,#b45309,#d97706);width:0%"></div></div>
+        <div class="dim-val" id="val-switch" style="color:#d97706">0%</div>
+      </div>
+    </div>
+    <div style="margin-bottom:1.4rem">
+      <div class="dim-axis"><span>隐性权力 Soft Power</span><span>极致权力 Hard Power</span></div>
+      <div class="dimension-row">
+        <div class="dim-label right" style="color:#e879f9">权力强度</div>
+        <div class="dim-bar-bg"><div class="dim-bar-fill" id="bar-pi" style="background:linear-gradient(90deg,#7c3aed,#a855f7,#e11d48);width:0%"></div></div>
+        <div class="dim-val" id="val-pi" style="color:#a855f7">0%</div>
+      </div>
+    </div>
+    <div style="margin-bottom:1.4rem">
+      <div class="dim-axis"><span>轻触感官 Soft</span><span>极限感官 Hard</span></div>
+      <div class="dimension-row">
+        <div class="dim-label right" style="color:#fb923c">感官强度</div>
+        <div class="dim-bar-bg"><div class="dim-bar-fill" id="bar-si" style="background:linear-gradient(90deg,#059669,#34d399,#ea580c,#dc2626);width:0%"></div></div>
+        <div class="dim-val" id="val-si" style="color:#ea580c">0%</div>
+      </div>
+    </div>
+    <div style="margin-bottom:1.4rem">
+      <div class="dim-axis"><span>无性倾向 Ace 无性化</span><span>有性倾向 Sexual 性化</span></div>
+      <div class="dimension-row">
+        <div class="dim-label right" style="color:var(--muted)">性化度</div>
+        <div class="dim-bar-bg"><div class="dim-bar-fill" id="bar-sexual" style="background:linear-gradient(90deg,#5b21b6,#7c3aed,#db2777);width:0%"></div></div>
+        <div class="dim-val" id="val-sexual" style="color:#7c3aed">0%</div>
+      </div>
+    </div>
+    <div style="margin-bottom:1.4rem">
+      <div class="dim-axis"><span>心理控制 Mental</span><span>混合控制 Hybrid</span></div>
+      <div class="dimension-row">
+        <div class="dim-label right" style="color:#8b5cf6">控制类型</div>
+        <div class="dim-bar-bg"><div class="dim-bar-fill" id="bar-ct" style="background:linear-gradient(90deg,#7c3aed,#a855f7,#ec4899);width:0%"></div></div>
+        <div class="dim-val" id="val-ct" style="color:#a855f7">0%</div>
+      </div>
+    </div>
+    <div style="margin-bottom:1.4rem">
+      <div class="dim-axis"><span>随性探索 Free</span><span>高信任需求 Trust 信任</span></div>
+      <div class="dimension-row">
+        <div class="dim-label right" style="color:#06b6d4">信任需求</div>
+        <div class="dim-bar-bg"><div class="dim-bar-fill" id="bar-trust" style="background:linear-gradient(90deg,#06b6d4,#0284c7,#1e40af);width:0%"></div></div>
+        <div class="dim-val" id="val-trust" style="color:#0284c7">0%</div>
+      </div>
+    </div>
+    <div style="margin-bottom:1.4rem">
+      <div class="dim-axis"><span>开放 Open</span><span>独占 Exclusive</span></div>
+      <div class="dimension-row">
+        <div class="dim-label right" style="color:#f43f5e">独占性</div>
+        <div class="dim-bar-bg"><div class="dim-bar-fill" id="bar-excl" style="background:linear-gradient(90deg,#a855f7,#f43f5e);width:0%"></div></div>
+        <div class="dim-val" id="val-excl" style="color:#f43f5e">0%</div>
+      </div>
+    </div>
+    <div style="margin-bottom:1.4rem">
+      <div class="dim-axis"><span>私密 Private</span><span>社交 Social</span></div>
+      <div class="dimension-row">
+        <div class="dim-label right" style="color:#8b5cf6">社交性</div>
+        <div class="dim-bar-bg"><div class="dim-bar-fill" id="bar-social" style="background:linear-gradient(90deg,#6366f1,#8b5cf6,#c084fc);width:0%"></div></div>
+        <div class="dim-val" id="val-social" style="color:#8b5cf6">0%</div>
+      </div>
+    </div>
+    <div style="margin-bottom:1.4rem">
+      <div class="dim-axis"><span>沉默 Silent</span><span>释放 Expressive</span></div>
+      <div class="dimension-row">
+        <div class="dim-label right" style="color:#f97316">情绪表达</div>
+        <div class="dim-bar-bg"><div class="dim-bar-fill" id="bar-expr" style="background:linear-gradient(90deg,#94a3b8,#f97316,#ef4444);width:0%"></div></div>
+        <div class="dim-val" id="val-expr" style="color:#f97316">0%</div>
+      </div>
+    </div>
+    <div style="margin-bottom:1.4rem">
+      <div class="dim-axis"><span>身份标记 Badge</span><span>叙事沉浸 Scene</span></div>
+      <div class="dimension-row">
+        <div class="dim-label right" style="color:#14b8a6">审美取向</div>
+        <div class="dim-bar-bg"><div class="dim-bar-fill" id="bar-aesthetic" style="background:linear-gradient(90deg,#14b8a6,#0d9488,#065f46);width:0%"></div></div>
+        <div class="dim-val" id="val-aesthetic" style="color:#14b8a6">0%</div>
+      </div>
+    </div>
+    <div>
+      <div class="dim-axis"><span>边界明确 Defined</span><span>开放探索 Open</span></div>
+      <div class="dimension-row">
+        <div class="dim-label right" style="color:#eab308">探索意愿</div>
+        <div class="dim-bar-bg"><div class="dim-bar-fill" id="bar-explr" style="background:linear-gradient(90deg,#eab308,#f59e0b,#ea580c);width:0%"></div></div>
+        <div class="dim-val" id="val-explr" style="color:#f59e0b">0%</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-card">
+    <div class="section-label">伴侣性别偏好</div>
+    <div class="tag-row" id="genderPrefTags"></div>
+  </div>
+
+  <div class="section-card">
+    <div class="section-label">🏷️ 属性标签</div>
+    <div class="tag-row" id="resultTags"></div>
+    <div style="margin-top:.8rem;font-size:.78rem;color:var(--muted)" id="rarityLabel"></div>
+  </div>
+
+  <div class="section-card">
+    <div class="section-label">属性雷达图</div>
+    <canvas id="radarCanvas" width="320" height="320"></canvas>
+  </div>
+
+  <div class="section-card">
+    <div class="section-label">🔗 分享结果</div>
+    <p style="font-size:.85rem;color:var(--muted);margin-bottom:.8rem">分享给朋友，对方可直接查看你的完整结果</p>
+    <div class="share-row">
+      <input class="share-input" id="shareUrl" readonly>
+      <button class="copy-btn" id="copyBtn" onclick="copyShareUrl()">复制链接</button>
+    </div>
+  </div>
+
+  <button class="retake-btn" onclick="retakeTest()">↩ 重新测试</button>
+</div>
+
+<!-- BRAND PAGE -->
+<div id="page-brand" class="hidden">
+  <div class="section-card" style="text-align:center;padding:2rem">
+    <div style="font-size:1.3rem;font-weight:800;background:linear-gradient(135deg,#7c3aed,#db2777);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:.3rem">BonDed SMell</div>
+    <div style="color:var(--muted);font-size:.9rem;margin-bottom:1.5rem">缠香出品</div>
+    <div id="brandQrArea" style="display:flex;flex-direction:column;align-items:center;gap:.6rem;margin-bottom:1.5rem">
+      <img id="brandQrImg" src="qrcode_for_gh_c9336976291d_258%20(3).jpg" alt="公众号二维码" style="width:160px;height:160px;border-radius:12px;border:1px solid var(--border)" onerror="this.parentElement.style.display='none'">
+      <span style="font-size:.82rem;color:var(--muted)">扫码关注公众号，获取更多内容</span>
+    </div>
+  </div>
+
+  <div class="section-card">
+    <div class="section-label">关于 BonDed SMell 缠香</div>
+    <div style="font-size:.9rem;color:var(--text);line-height:2;max-width:520px">
+      <strong style="color:var(--text)">BonDed SMell 缠香</strong>是以 D/s（支配与臣服）为核心议题的虐恋亚文化理性探索与资源分享平台。
+    </div>
+    <div style="font-size:.88rem;color:var(--muted);line-height:2;margin-top:1rem;max-width:520px">
+      我们关注权力让渡的底层逻辑——为什么有人选择交出控制权，为什么有人渴望承担它，这种动态如何在信任的框架下建立并运转。我们相信，对这些议题的严肃探讨，本身就是一种理解人性的方式。
+    </div>
+  </div>
+
+  <div class="section-card">
+    <div class="section-label">我们在做什么</div>
+    <div style="display:flex;flex-direction:column;gap:1rem;margin-top:.5rem">
+      <div style="display:flex;gap:.8rem;align-items:flex-start">
+        <span style="flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:8px;background:rgba(124,58,237,.08);color:#7c3aed;font-size:.85rem">💡</span>
+        <div><strong style="color:var(--text);font-size:.88rem">理解权力让渡的逻辑</strong><p style="font-size:.82rem;color:var(--muted);margin-top:.2rem;line-height:1.7">支配与臣服不是简单的强弱对立，而是一套基于深度信任的精密互动系统。我们从心理学和社会学的角度拆解它。</p></div>
+      </div>
+      <div style="display:flex;gap:.8rem;align-items:flex-start">
+        <span style="flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:8px;background:rgba(219,39,119,.08);color:#db2777;font-size:.85rem">🧩</span>
+        <div><strong style="color:var(--text);font-size:.88rem">拆解亲密关系的可能性</strong><p style="font-size:.82rem;color:var(--muted);margin-top:.2rem;line-height:1.7">人类对连接的渴望远比想象中复杂。权力动态、角色扮演、感官体验——每一种模式背后都有值得被认真对待的心理需求。</p></div>
+      </div>
+      <div style="display:flex;gap:.8rem;align-items:flex-start">
+        <span style="flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:8px;background:rgba(2,132,199,.08);color:#0284c7;font-size:.85rem">📖</span>
+        <div><strong style="color:var(--text);font-size:.88rem">沉淀有价值的知识与方法</strong><p style="font-size:.82rem;color:var(--muted);margin-top:.2rem;line-height:1.7">分享经过验证的实践框架、安全指南和自我认知工具，帮助大家建立清晰、健康、双方都舒适的关系模式。</p></div>
+      </div>
+      <div style="display:flex;gap:.8rem;align-items:flex-start">
+        <span style="flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:8px;background:rgba(5,150,105,.08);color:#059669;font-size:.85rem">💬</span>
+        <div><strong style="color:var(--text);font-size:.88rem">搭建可以坦诚对话的空间</strong><p style="font-size:.82rem;color:var(--muted);margin-top:.2rem;line-height:1.7">很多真实的感受和困惑无处安放。我们希望这里能让关心这些议题的人不必自我审查，也不必感到孤独。</p></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-card" style="text-align:center;padding:1.5rem">
+    <div style="font-size:.85rem;color:var(--muted);line-height:1.8">
+      如有问题、建议或合作意向，欢迎通过公众号联系我们。<br>
+      <span style="color:var(--accent);font-size:.82rem">让我们一起，探索不一样的亲密关系。</span>
+    </div>
+  </div>
+</div>
+
+<!-- ABOUT PAGE -->
+<div id="page-about" class="hidden">
+  <div class="section-card">
+    <div class="section-label">关于本测试</div>
+    <p style="font-size:.9rem;color:var(--muted);line-height:1.9">
+      本测试通过 50 道情景/态度题，从多个独立维度评估你在 BDSM 关系中的属性倾向。<br><br>
+      这是一个<strong style="color:var(--text)">连续谱</strong>，而非二元分类——大多数人的属性会随伴侣、情绪、场景动态变化。测试结果仅供自我认知与娱乐参考，不是绝对标签。
+    </p>
+  </div>
+  <div class="section-card">
+    <div class="section-label">🔮 测量维度</div>
+    <div style="display:flex;flex-direction:column;gap:1.2rem;margin-top:.5rem">
+      <div><strong style="color:#7c3aed">① D/s 轴 — 支配 / 服从</strong><p style="font-size:.85rem;color:var(--muted);margin-top:.3rem">你在关系中倾向于掌控主导权（Dominant），还是将控制权交出（Submissive）？衡量权力动态方向偏好。</p></div>
+      <div><strong style="color:#dc2626">② S/M 轴 — 施虐 / 受虐</strong><p style="font-size:.85rem;color:var(--muted);margin-top:.3rem">你在感官刺激层面倾向于给予（Sadist）还是接受（Masochist）？独立于权力轴，是纯粹的感官偏好维度。</p></div>
+      <div><strong style="color:#d97706">③ Switch 轴 — 角色灵活度</strong><p style="font-size:.85rem;color:var(--muted);margin-top:.3rem">你会在不同伴侣/场景下切换 Top/Bottom 角色（Switch），还是有强烈的单一偏好？</p></div>
+      <div><strong style="color:#a855f7">④ 权力强度轴 — 隐性 / 极致权力</strong><p style="font-size:.85rem;color:var(--muted);margin-top:.3rem">你对权力动态「深度」的偏好——从场景化临时游戏，到渗透日常每个细节的 TPE（全权力转让）。</p></div>
+      <div><strong style="color:#ea580c">⑤ 感官强度轴 — 轻触 / 极限感官</strong><p style="font-size:.85rem;color:var(--muted);margin-top:.3rem">你对身体感官刺激的偏好强度：从轻绑带/眼罩，到重度击打/边缘控制/极限场景。</p></div>
+      <div><strong style="color:#7c3aed">⑥ 性化轴 — 有性 / 无性</strong><p style="font-size:.85rem;color:var(--muted);margin-top:.3rem">你的 BDSM 倾向中性元素占多少比重？有些人偏向纯权力/感官游戏（Ace-coded），有些高度性化。</p></div>
+      <div><strong style="color:#8b5cf6">⑦ 控制类型轴 — 心理 / 混合控制</strong><p style="font-size:.85rem;color:var(--muted);margin-top:.3rem">你倾向于用什么方式行使控制权？从言语引导、心理暗示，到规则框架、物理约束，到多种手段结合。</p></div>
+      <div><strong style="color:#0284c7">⑧ 信任需求轴 — 随性 / 高信任</strong><p style="font-size:.85rem;color:var(--muted);margin-top:.3rem">你在进入实践场景前需要多深的信任基础？从顺其自然到需要详细协议。</p></div>
+      <div><strong style="color:#f43f5e">⑨ 独占性 — 开放 / 独占</strong><p style="font-size:.85rem;color:var(--muted);margin-top:.3rem">你对伴侣是否可以同时与其他人互动的态度——从完全开放到深度独占。</p></div>
+      <div><strong style="color:#8b5cf6">⑩ 社交性 — 私密 / 社交</strong><p style="font-size:.85rem;color:var(--muted);margin-top:.3rem">你愿意和其他同好交流、参加线下聚会或主题活动吗？还是只和伴侣私下进行？</p></div>
+      <div><strong style="color:#f97316">⑪ 情绪表达 — 沉默 / 释放</strong><p style="font-size:.85rem;color:var(--muted);margin-top:.3rem">你在场景中的情绪表达方式——从全程沉默内化到完全释放声音和情绪。</p></div>
+      <div><strong style="color:#14b8a6">⑫ 审美取向 — 标记 / 沉浸</strong><p style="font-size:.85rem;color:var(--muted);margin-top:.3rem">你最被哪类视觉/审美元素吸引——身份标记、绳艺结构、材质质感，还是叙事沉浸感？</p></div>
+      <div><strong style="color:#f59e0b">⑬ 探索意愿 — 边界明确 / 开放探索</strong><p style="font-size:.85rem;color:var(--muted);margin-top:.3rem">你愿意在多大程度上被引导突破舒适区？边界是固定的还是流动的？</p></div>
+      <div><strong style="color:#0284c7">伴侣性别偏好</strong><p style="font-size:.85rem;color:var(--muted);margin-top:.3rem">你对互动对象的性别/性别表达有无偏好？含男性、女性、非二元/均可、无偏好。</p></div>
+    </div>
+  </div>
+  <div class="section-card">
+    <div class="section-label">🏷️ 17 种原型类型</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:.5rem;font-size:.82rem">
+      <div class="tag-row"><span class="tag tp">命令者</span><span style="color:var(--muted);font-size:.75rem">高D高Sad纯上</span></div>
+      <div class="tag-row"><span class="tag tpk">献祭者</span><span style="color:var(--muted);font-size:.75rem">高s高Mas纯下</span></div>
+      <div class="tag-row"><span class="tag tr" style="white-space:nowrap">荣主与利刃</span><span style="color:var(--muted);font-size:.75rem">极稀有双向</span></div>
+      <div class="tag-row"><span class="tag tp">驯服师</span><span style="color:var(--muted);font-size:.75rem">高D低感官</span></div>
+      <div class="tag-row"><span class="tag tpk">顺从者</span><span style="color:var(--muted);font-size:.75rem">高s低感官</span></div>
+      <div class="tag-row"><span class="tag tr">猎手</span><span style="color:var(--muted);font-size:.75rem">高Sad低D</span></div>
+      <div class="tag-row"><span class="tag tb">受难者</span><span style="color:var(--muted);font-size:.75rem">高Mas低s</span></div>
+      <div class="tag-row"><span class="tag ty">双面刃</span><span style="color:var(--muted);font-size:.75rem">Switch高强度</span></div>
+      <div class="tag-row"><span class="tag tg">守护者</span><span style="color:var(--muted);font-size:.75rem">高D低强度</span></div>
+      <div class="tag-row"><span class="tag tg">宠物</span><span style="color:var(--muted);font-size:.75rem">高s低强度</span></div>
+      <div class="tag-row"><span class="tag tp">仪式师</span><span style="color:var(--muted);font-size:.75rem">高D高权力深度Ace</span></div>
+      <div class="tag-row"><span class="tag tb">沉默者</span><span style="color:var(--muted);font-size:.75rem">高Mas高感官Ace</span></div>
+      <div class="tag-row"><span class="tag ty">混沌体</span><span style="color:var(--muted);font-size:.75rem">高Switch流动</span></div>
+      <div class="tag-row"><span class="tag tpk">感官诗人</span><span style="color:var(--muted);font-size:.75rem">高性化低权力</span></div>
+      <div class="tag-row"><span class="tag tb">空灵者</span><span style="color:var(--muted);font-size:.75rem">低性化低感官</span></div>
+      <div class="tag-row"><span class="tag tr">烈焰核</span><span style="color:var(--muted);font-size:.75rem">极稀有双向极端</span></div>
+      <div class="tag-row"><span class="tag tg">观察者</span><span style="color:var(--muted);font-size:.75rem">各维度低探索期</span></div>
+    </div>
+</div>
+
+</div><!-- /container -->
+
+<script>
+// ─────────────────────────────────────────────────
+// QUESTIONS DATA  (v2 — revised per feedback)
+// 维度说明：
+//   d   = Dominant 上位/支配
+//   sr  = Submissive 下位/服从
+//   sad = Sadist 施虐
+//   mas = Masochist 受虐
+//   sw  = Switch 角色灵活
+//   pi  = Power Intensity 权力强度
+//   si  = Sensation Intensity 感官强度
+//   sex = 性化度
+//   gp  = 性别偏好
+//   ct  = Control Type 控制类型（0=心理 3=混合）
+//   trust = Trust Need 信任需求
+//   excl = 独占性（3=高独占 0=开放）
+//   social = 社交性/公开性
+//   expr = 情绪表达方式（0=沉默 3=完全释放）
+//   aesthetic = 审美偏好（0=身份标记 3=叙事沉浸）
+//   explr = 探索意愿/边界弹性
+// ─────────────────────────────────────────────────
+// ─────────────────────────────────────────────────
+// QUESTIONS DATA  (v3 — 由浅入深排序，同类型叉开)
+// 排序原则：日常→轻度→中度→深度→极限，同类型不连续
+// ─────────────────────────────────────────────────
+const Q = [
+
+  // ═══ 阶段一：温和切入（日常态度 / 轻度偏好）═══
+
+  {id:1,t:"当你和亲近的人产生分歧时，你更倾向于",
+   o:["坚定地引导对方接受我的判断","倾向妥协，让对方来做决定","视情况而定","尽量回避决策"],
+   sc:{d:[3,0,1,0],sr:[0,3,1,0]}},
+
+  {id:54,t:"当你发现身边有人和你有相似的偏好时，你的第一反应是",
+   o:["兴奋，很想找机会交流","内心觉得亲切，但不会主动搭话","视对方而定，聊得来才愿意深入","不太想认识，这类话题只属于我的私密世界"],
+   sc:{social:[3,2,1,0]}},
+
+  {id:48,t:"对于与其他同好交流、参加线下聚会或主题沙龙",
+   o:["只愿意和伴侣私下相处，不感兴趣","在匿名线上社群交流可以，线下不想参与","有兴趣参加学习和分享类的线下聚会","愿意在有组织、有规则的环境中认识志同道合的人"],
+   sc:{social:[0,1,2,3]}},
+
+  {id:4,t:"当对方完全依赖你并听从你的指示时，你感觉",
+   o:["非常享受，这让我兴奋","有些不安，担心责任太重","偶尔可以，但不想常态化","对我没什么特别感觉"],
+   sc:{d:[3,0,1,0]}},
+
+  {id:33,t:"在 BDSM 互动中，对方的生理性别",
+   o:["偏向男性","偏向女性","我更在意性别表达而非生理性别","对我完全没有影响，我不会因此有所偏好"],
+   sc:{gp:['male','female','nb','any']}},
+
+  // ═══ 阶段二：轻度场景（审美 / Switch / 表达）═══
+
+  {id:49,t:"在场景中，你通常是",
+   o:["沉默或低语，内在感受全部内化","偶尔有声音或简短回应，但大部分时间安静","会自然表达——呻吟、喘息、低语、哭泣都是真实反应","完全释放——我不压抑任何声音和情绪"],
+   sc:{expr:[0,1,2,3]}},
+
+  {id:63,t:"如果你只能选择一种来长期保留，你最不舍得放弃的是",
+   o:["一套精心挑选的身份标记——项圈、手环或某个只有你们懂的物件","能带来结构美感的工具——绳子、束缚架或某个装置","能唤醒触觉记忆的材质——皮革、丝绸或金属","完整的场景叙事——灯光、服装、音乐、角色，缺一不可"],
+   sc:{aesthetic:[0,1,2,3]}},
+
+  {id:56,t:"以下哪种视觉画面最让你心动？（纯审美层面）",
+   o:["对方安静地跪在你面前，低着头，脖子上戴着简单的项圈","复杂的绳艺结构缠绕在对方身体上，每一根线都是经过思考的","对方被蒙上双眼，只露出嘴唇，双手被反绑——你知道对方什么都看不见","一个精心布置的场景：灯光、道具、服装、站位，像一个完整的叙事"],
+   sc:{aesthetic:[0,1,2,3]}},
+
+  {id:6,t:"关于规则和仪式感，你更像是",
+   o:["喜欢制定规则并看对方遵守","喜欢有规则可以遵循和依附","规则可有可无","规则让我感到束缚"],
+   sc:{d:[3,0,0,0],sr:[0,3,0,0]}},
+
+  {id:17,t:"关于角色切换，以下哪个描述最像你？",
+   o:["从未有过这个念头，我的偏好非常固定","和不同的人可以建立不同角色，但很难和同一人互换","角色取决于场景，同一人也可以切换","我自由游走在两种角色之间，这本身就是乐趣"],
+   sc:{sw:[0,1,2,3]}},
+
+  {id:50,t:"以下哪类元素最吸引你？（可多选倾向）",
+   o:["项圈、铃铛、标签——身份标记类","绳艺（Shibari）、束缚装置——结构性美学","皮革、乳胶、金属——材质和质感","角色扮演、服装、场景布置——叙事沉浸感"],
+   sc:{aesthetic:[0,1,2,3],si:[0,2,1,0]}},
+
+  {id:57,t:"面对一个你从未接触过的场景或玩法，你的心态是",
+   o:["没兴趣，我已经很清楚自己喜欢什么","好奇但不急，等遇到对的人再说","有冲动试试，但需要先研究清楚再决定","越陌生越兴奋——未知本身就是最强的诱惑"],
+   sc:{explr:[0,1,2,3]}},
+
+  {id:64,t:"你有多经常主动去了解、研究或幻想新的玩法/场景？",
+   o:["很少，我更享受已经确认过自己喜欢的东西","偶尔，遇到感兴趣的话题会看一看","经常，探索新可能性本身就很让我兴奋","几乎是习惯——我收藏了大量资料，时刻准备尝试"],
+   sc:{explr:[0,1,2,3]}},
+
+  {id:61,t:"如果在不相关的社交场合被人认出你有这方面的偏好",
+   o:["非常紧张，这属于我的绝对隐私","有点不安，但如果对方是同好，可以交流","无所谓，我不觉得这是什么需要隐藏的事","反而会觉得有趣——终于遇到能聊的人了"],
+   sc:{social:[0,1,2,3]}},
+
+  // ═══ 阶段三：中度深入（性化 / 感官 / 信任 / 独占）═══
+
+  {id:32,t:"你在场景中体验到最强感受的时刻，通常是",
+   o:["纯粹的权力落差带来的那种「被看见」感","感官刺激的峰值时刻","权力与感官同时达到顶点","与性融合时——这是我最真实的状态"],
+   sc:{sex:[0,0,1,3],pi:[2,0,1,0],si:[0,2,1,0]}},
+
+  {id:29,t:"对你来说，BDSM 互动与性行为",
+   o:["可以完全分开，权力/感官游戏本身就是目的","偶尔结合，但两者独立也没问题","通常会交织在一起，很难分开","没有性化元素的 BDSM 对我来说意义大打折扣"],
+   sc:{sex:[0,1,3,4]}},
+
+  {id:30,t:"与 BDSM 伴侣建立关系时，性吸引力",
+   o:["不重要，精神/权力连接才是核心","有一定作用但不是决定性因素","相当重要，会影响我的投入程度","是前提，没有它我很难建立 BDSM 关系"],
+   sc:{sex:[0,1,2,3]}},
+
+  {id:53,t:"在 BDSM 语境下，你理想的关系模式更接近",
+   o:["一对一专属关系，深度绑定","有一个主关系，可以有边缘互动","多个并行的独立关系，各自承担不同需求","流动开放，不限定关系的数量和形式"],
+   sc:{excl:[3,2,1,0],social:[0,0,1,2]}},
+
+  {id:21,t:"你对权力动态的「深度」偏好是",
+   o:["隐约的主导/服从就够了，不需要明确化","明确的角色分工，但不需要 24/7 贯穿日常","强烈的权力落差是核心，这让我感到真实","我追求的是那种权力差渗透进每一个细节的状态"],
+   sc:{pi:[0,1,2,3],d:[1,1,2,2]}},
+
+  {id:22,t:"「完全掌控」或「完全被掌控」的场景，你希望它",
+   o:["限定在特定时间段内，结束就恢复正常","偶尔进入状态，日常中保持平等","权力关系在关系中长期存在，是我们之间的默契","无缝嵌入关系的每个层面，成为一种生活方式"],
+   sc:{pi:[0,1,2,3]}},
+
+  {id:3,t:"以下哪个场景最接近你对「理想互动」的想象？",
+   o:["掌控全局，对方完全听从我的引导","完全放弃抵抗，交出主动权","在不同关系中扮演不同角色","平等互动，无明显权力差","我对这类场景没有特别想象"],
+   sc:{d:[3,0,1,0,0],sr:[0,3,0,1,0],sw:[0,0,3,0,0]}},
+
+  {id:5,t:"被对方完全掌控、无力反抗的想象让你",
+   o:["感到恐惧或强烈不适","感到隐隐的兴奋和安心","有些吸引力，但需要极高信任","无感或无此想象"],
+   sc:{sr:[0,3,2,0]}},
+
+  {id:13,t:"「臣服感」（surrender）——把主动权彻底交出——是否对你有吸引力？",
+   o:["没什么吸引力，我喜欢主导","非常有吸引力，感到奇妙的释放","特定场景/特定对象下有","不确定，未曾深想过"],
+   sc:{mas:[0,3,1,0],sad:[2,0,0,0],sr:[0,2,1,0]}},
+
+  {id:11,t:"使用或被使用约束（如绳缚）时，你更想处于哪方？",
+   o:["施加约束的一方","被约束的一方","都想体验","对这个场景不感兴趣"],
+   sc:{sad:[2,0,1,0],mas:[0,2,1,0],sw:[0,0,2,0]}},
+
+  {id:9,t:"对于疼痛，你的直觉反应是",
+   o:["给予时感到强烈满足感","接受时有一种奇妙的释放感","两者都有些吸引力","疼痛对我没有特殊吸引力"],
+   sc:{sad:[3,0,1,0],mas:[0,3,1,0]}},
+
+  {id:44,t:"进入一段有明确权力动态的关系前，你倾向于",
+   o:["顺其自然，在互动中自然形成默契","简单沟通几个基本底线和 safeword","事先详细讨论边界清单和场景规则","签署书面协议，明确角色、规则、期限和退出机制"],
+   sc:{trust:[0,1,2,3],pi:[0,1,2,3]}},
+
+  {id:60,t:"如果你发现自己对其他人也产生了吸引力，你会",
+   o:["主动告知主关系方，共同讨论如何处理","压下去，既然有主关系就不应该分心","认为这是正常的，人的感受不应该被限定","根据当时的氛围自然回应，不需要预先规划"],
+   sc:{excl:[3,2,0,1]}},
+
+  // ═══ 阶段四：深度场景（权力控制 / 感官强度 / 心理）═══
+
+  {id:51,t:"深入思考一下：你渴望权力动态的核心驱动力是",
+   o:["掌控感——我喜欢一切尽在在握的状态","被掌控感——我想放下一切，被安全地接住","审美——权力动态本身就是一种美","释放——在极端状态里找到平常找不到的自己"],
+   sc:{d:[3,0,1,0],sr:[0,3,0,0],pi:[1,1,2,1],si:[0,0,0,3]}},
+
+  {id:47,t:"如果你的 D/s 伴侣想和其他人互动，你的态度是",
+   o:["完全不能接受，我需要独占","理论上可以接受，但需要提前沟通并确认边界","可以接受，但我会设定明确的规则和优先级","完全可以接受，关系不必是封闭的"],
+   sc:{excl:[3,2,1,0]}},
+
+  {id:55,t:"在极度亲密的场景中，你更欣赏哪种反应？",
+   o:["咬住嘴唇默默承受的样子","偶尔泄露出一点声音或表情，然后又收回去","自然地表达——身体的反应不需要被控制","毫无保留——声音、眼泪、颤抖，全部释放"],
+   sc:{expr:[0,1,2,3]}},
+
+  {id:25,t:"你对感官刺激（痛、绑、温度等）的整体偏好是？",
+   o:["轻柔的触觉和情感刺激就够了","中等强度，有一定身体感知","强烈的生理刺激，我喜欢感受到它的存在","越极端越好，强度是我需要的那种存在感"],
+   sc:{si:[0,1,2,3]}},
+
+  {id:26,t:"以下哪类活动最吸引你？（感官层面）",
+   o:["轻捆绑、温柔眼罩、情感引导","鞭打、蜡烛、服从训练","重度击打、感官剥夺、强制边缘","极限场景、高强度刺激、挑战身体极限"],
+   sc:{si:[0,1,2,3]}},
+
+  {id:23,t:"对于「命令与服从」，你认为它的意义在于",
+   o:["场景化的游戏体验，进入和退出都很轻松","建立信任和亲密感的特殊方式","一种揭示真实权力关系的语言，不只是游戏","权力的真实呈现，没有它这段关系就缺失了什么"],
+   sc:{pi:[0,1,2,3]}},
+
+  {id:52,t:"当信任的伴侣温和地引导你突破自己的「舒适区」时",
+   o:["我会明确拒绝，我的边界是清晰的","我会犹豫，但如果对方给我足够的安全感，可以小步尝试","我很享受被引导探索的过程，突破本身就是快感的一部分","我不设边界——在信任的人面前，一切都可以是新的起点"],
+   sc:{explr:[0,1,2,3],trust:[1,2,0,3]}},
+
+  {id:41,t:"当你行使控制权时，你更依赖哪种方式？",
+   o:["言语引导和心理暗示——让对方在不知不觉中进入我的节奏","规则和仪式——用明确的框架来约束和塑造对方的行为","物理约束和身体控制——绳缚、束缚、感官剥夺","以上结合使用，视场景而定"],
+   sc:{ct:[0,1,2,3],pi:[1,2,1,1],d:[2,2,1,1]}},
+
+  {id:58,t:"当对方在日常生活中「不听话」或试探边界时，你的本能反应更接近",
+   o:["用一句平静的话点醒对方，让对方自己回过神来","明确告诉对方规则是什么，以及违反的后果","直接用行动——一个眼神或肢体动作就够了","先观察，给对方自己修正的空间"],
+   sc:{ct:[3,1,2,0],d:[2,2,1,0]}},
+
+  {id:8,t:"你理想中的支配/服从关系，最接近以下哪种意象？",
+   o:["执棋者与棋盘——我运筹帷幄，一切尽在掌握","荣耀之主与其所依赖的锋刃——彼此成就、彼此归属","猎人与自愿落入陷阱的猎物","主人与宠物——权力差极大但充满温柔"],
+   sc:{d:[3,2,2,2],sr:[0,2,2,3],pi:[3,2,1,0]}},
+
+  {id:45,t:"场景结束后，你最需要的是",
+   o:["长时间的拥抱、温柔确认和情感陪伴","安静地待一会儿，让我自己回过神来","和对方聊聊刚才的感受，一起复盘","我不需要特别处理，切换回日常状态很快"],
+   sc:{trust:[3,1,2,0],pi:[2,0,1,0]}},
+
+  {id:20,t:"当你尝试过「不惯常角色」后，你的感受是",
+   o:["明显不适，很快想切换回去","觉得好玩，但很难持续——能否持续完全取决于对方","需要时间适应，但偶尔的新鲜感不错","感到某种解放，发现了自己的另一面"],
+   sc:{sw:[0,2,1,3]}},
+
+  {id:18,t:"如果理想伴侣希望你扮演与习惯相反的角色",
+   o:["我会拒绝，这超出我的舒适区","偶尔可以尝试，但需要磨合","完全取决于对方是谁，对的人能让我做任何尝试","我会很乐意，切换对我来说相当自然"],
+   sc:{sw:[0,1,2,3]}},
+
+  {id:10,t:"互动后对方身上留有印记（绳痕、抓痕等），你的感受是",
+   o:["我是留下印记的人，那是我在场的证明","我身上留有印记，像是被珍视的印章","印记本身对我意义不大，是过程重要","我对这个场景没有感觉或兴趣"],
+   sc:{sad:[3,0,0,0],mas:[0,3,0,0],si:[2,2,0,0]}},
+
+  {id:35,t:"假如你在 BDSM 语境下对某人产生了强烈吸引，最核心的原因往往是",
+   o:["他们的生理性别/外形符合我的偏好","他们展现出了我渴望的权力/服从状态","他们的气场和能量让我感到「对」","以上都有，缺一不可"],
+   sc:{gp:['male','any','nb','any'],d:[0,2,0,0],sr:[0,2,0,0]}},
+
+  {id:46,t:"在 BDSM 语境下，最吸引你的伴侣特质是",
+   o:["某种特定的性别气质（如阳刚/阴柔/中性）","某种能量状态（如沉稳/热烈/神秘）","某种角色能力（如强大的掌控力或极致的臣服感）","外貌和身材是我的第一筛选标准"],
+   sc:{gp:['nb','any','any','any'],d:[0,0,2,0],sr:[0,0,2,0]}},
+
+  // ═══ 阶段五：极限场景（高强度 / 深层心理 / 极限感官）═══
+
+  {id:15,t:"你对「羞辱/贬低」或「赞美/奉承」类语言刺激",
+   o:["喜欢对对方使用，享受看到对方反应","接受时感到强烈情绪波动（正向）","偶尔都有吸引力","对此无感或抗拒"],
+   sc:{sad:[3,0,1,0],mas:[0,3,1,0]}},
+
+  {id:42,t:"以下哪种场景更让你感到满足？",
+   o:["对方因为我的几句话就改变了态度和行为","对方严格遵守我制定的每一条规则","对方在物理上被完全束缚，无法反抗","对方的意志被逐步瓦解，心甘情愿地交出一切"],
+   sc:{ct:[3,1,2,0],pi:[1,1,1,3],d:[2,1,1,2]}},
+
+  {id:28,t:"如果有一次完全安全、风险可控的高强度体验机会，你会",
+   o:["不感兴趣，强度本身对我没吸引力","有点好奇，但会先选较温和的版本","愿意去探索，边界可以在实践中确认","期待，强度正是我需要的那种真实感"],
+   sc:{si:[0,1,2,3]}},
+
+  {id:24,t:"场景结束后的 aftercare（事后陪伴/安抚），你觉得",
+   o:["对方需要什么我就给什么，这是我的责任","温柔地确认对方状态就够了","aftercare 本身也是权力关系延续的一部分","深度陪伴让我感到这段体验才真正完整"],
+   sc:{pi:[1,1,2,3],d:[2,1,0,0],sr:[0,0,1,2]}},
+
+  {id:38,t:"你认为一段理想 BDSM 关系的核心是",
+   o:["清晰的权力结构和角色定位","双方真实的信任与情感深度","感官体验的探索与共享","可以自由定义的流动关系，不需要固定框架"],
+   sc:{pi:[3,0,0,0],d:[2,1,0,0],sr:[2,1,0,0],sw:[0,0,0,3]}},
+
+  {id:59,t:"如果对方无意中触碰了你尚未准备好的心理边界，你更可能",
+   o:["完全停住，需要很长时间才能重新建立安全感","暂停并沟通，确认对方理解后再继续","会因为不适而退缩，但不会完全中断","这是过程的一部分——不适感有时恰恰是突破的前奏"],
+   sc:{trust:[3,2,1,0],explr:[0,0,1,3]}},
+
+  {id:62,t:"当场景中的某个瞬间彻底「击中」你时，你的身体最先做的是",
+   o:["屏住呼吸，整个人僵住，内心翻涌但外表几乎没变化","眼眶发热，喉咙发紧，声音微微泄露出来","身体不由自主地颤抖或弓起，呼吸变得急促","眼泪直接掉下来，声音完全不受控制——那是一种释放"],
+   sc:{expr:[0,1,2,3]}},
+];
+
+
+
+// ─────────────────────────────────────────────────
+// ARCHETYPES  (v2 — 更有气场的描述，独特感↑)
+// ─────────────────────────────────────────────────
+const ARCHETYPES = {
+  '命令者':{
+    desc:'天生掌控者。你天生就携带某种磁场——不需要刻意施压，周围的人就会不自觉地等待你的指令。你对权力有精准的直觉，能在瞬间看穿对方的需要并给出恰到好处的支配。施虐对你来说是权力最有力的语言，而你用得炉火纯青。你的存在本身，就是一种令人上瘾的引力场。',
+    tags:['dominant 支配','sadist 施虐','top-only 纯上位','rule-setter 规则制定者','high-control 高控制'],
+    rarity:'稀有 · 约 6% 的测试者'
+  },
+  '献祭者':{
+    desc:'极致臣服者。你能做到很多人做不到的事——不是被动承受，而是清醒地、主动地、心甘情愿地把自己整个交出去。你的臣服里有一种近乎庄严的深度，不是逃避，不是软弱，是一种极其罕见的精神力量。能让你选择臣服的人，必须配得上这份信任。',
+    tags:['submissive 服从','masochist 受虐','bottom-only 纯下位','surrender 臣服','depth 深度'],
+    rarity:'稀有 · 约 7% 的测试者'
+  },
+  '荣主与利刃':{
+    desc:'双向权力的缔结者。你不是单方面的支配者或臣服者，你是那种能在两种极端之间自由穿行的人——而且两边都走到了很深的位置。你与伴侣之间的关系超越了简单的上下位，更像是一种灵魂层面的契约：彼此成就，彼此归属，共同创造一种普通关系里不存在的东西。',
+    tags:['high-power 高权力','mutual 双向','intense-dynamic 强动态','co-creation 共创','rare-bond 稀有联结'],
+    rarity:'极稀有 · 约 3% 的测试者'
+  },
+  '驯服师':{
+    desc:'心理掌控大师。你的权力不来自力量，而来自洞察。你是那种能一眼看穿对方内心机制的人——知道哪句话会击中要害，哪个规则会让人自愿臣服。你更倾向于用框架和引导来塑造对方，而非粗暴地施加控制。这种能力极其罕见，它需要同时具备理解力和耐心，而这两样你都有。',
+    tags:['dominant 支配','soft-power 隐性权力','psychological 心理控制','trainer 塑造者','precise 精准'],
+    rarity:'较稀有 · 约 9% 的测试者'
+  },
+  '顺从者':{
+    desc:'有选择性的臣服者。你不是对谁都服从——你的臣服是深思熟虑后的主动选择，一旦给出，就毫无保留。你清楚自己的价值，所以你只会把最柔软的部分交给真正值得的人。这种清醒的臣服比无条件的服从更加珍贵，因为它的底色不是卑微，而是信任。',
+    tags:['submissive 服从','soft 柔软','selective 选择性','intentional 主动','trust-first 信任优先'],
+    rarity:'常见 · 约 14% 的测试者'
+  },
+  '猎手':{
+    desc:'专注的感官给予者。你对权力架构不感兴趣，你迷恋的是那个当下——你的手落下时对方身体微妙的反应，你的凝视让对方颤抖的那个瞬间。你是极度专注的施予者，感官本身就是你的语言，而你是那种能让对方彻底沉浸在自己手中的专家。',
+    tags:['sadist 施虐','sensation-giver 感官给予者','present 当下','independent 独立','observer 观察者'],
+    rarity:'较稀有 · 约 8% 的测试者'
+  },
+  '受难者':{
+    desc:'在承受中找到完整的人。你在接受高强度刺激时，感受到的不是痛苦，而是一种独特的完整感。这不是因为你不够强大——恰恰相反，能承受那种强度本身就意味着极强的内在力量。痛感、束缚、极限对你来说更像是一扇通往内心深处的门，而你比大多数人都更有勇气推开它。',
+    tags:['masochist 受虐','sensation-receiver 感官承受者','endurance 耐受力','inner-strength 内在力量','depth 深度'],
+    rarity:'较稀有 · 约 10% 的测试者'
+  },
+  '双面刃':{
+    desc:'极致的双面体验者。你既迷恋支配的快感，也渴望臣服的释放，而且两边都追求高浓度。你可能是所有人里最清楚「那条线两侧分别是什么感觉」的人。你不会被一种角色困住——不是因为摇摆不定，而是因为你的欲望光谱比大多数人宽得多。能跟得上你的人不多，但一旦遇到，会是极其深刻的联结。',
+    tags:['switch 双面','hard-intensity 高强度','both-sides 两侧','unpredictable 不可预测','high-ceiling 高上限'],
+    rarity:'稀有 · 约 7% 的测试者'
+  },
+  '守护者':{
+    desc:'温柔的上位者。你不靠压迫来行使权力，你靠的是存在感。你的伴侣在你身边会感到一种极其深沉的安全感——你知道什么时候该推进，什么时候该退后，什么时候该庇护。这种控制比任何命令都更有效，因为你不需要强迫，对方就会自然而然地依赖你。你是那种让臣服者甘愿停留的人。',
+    tags:['dominant 支配','caretaker 守护','protective 保护性','low-intensity 低强度','deep-bond 深度联结'],
+    rarity:'较常见 · 约 11% 的测试者'
+  },
+  '宠物':{
+    desc:'温柔而骄傲的臣服者。你喜欢服从，但有自己的节奏——不是压抑的、卑微的，而是带着一点顽皮、一点主动、一点恰到好处的撒娇。你需要的是持续的关注和被珍视的感觉，比起剧烈的刺激，你更在意那种「被放在心上」的温暖。你看起来很好懂，但你的情感需求其实非常精细，只有真正用心的人才能完全读懂你。',
+    tags:['submissive 服从','petspace 宠物空间','affectionate 温柔','soft 柔软','presence-seeker 关注需求者'],
+    rarity:'较常见 · 约 12% 的测试者'
+  },
+  '仪式师':{
+    desc:'权力的美学家。你天生就有一种对秩序和庄重感的迷恋——规则对你来说不是束缚，而是美学。你的支配属性里带着一种近乎神圣的仪式感：每一个指令、每一次框架的搭建，都像是精心编排的乐章。你对性的需求很低，因为权力本身给你的满足感已经足够。你是那种把支配升华为艺术的人，这种天赋非常罕见。',
+    tags:['dominant 支配','ace-coded 无性化倾向','ritual 仪式感','high-power 高权力','aesthetic 美学驱动'],
+    rarity:'极稀有 · 约 4% 的测试者'
+  },
+  '沉默者':{
+    desc:'沉默的深度承受者。你在强烈的感官体验中寻找的不是快感，而是某种平时无法抵达的内心深处。你接受极限，但不为表演，不为炫耀——你是为自己而承受。你对性的需求很低，因为你的快感来源比性更深层：那种在极致感受中触碰真实自我的瞬间。你极其内向，极少有人能真正看懂你。',
+    tags:['masochist 受虐','ace-coded 无性化倾向','introspective 内省','hard 高强度','depth-seeker 深度追寻者'],
+    rarity:'极稀有 · 约 4% 的测试者'
+  },
+  '混沌体':{
+    desc:'拒绝被定义的自由灵魂。你可能尝试过很多角色，而你的结论是——为什么只选一个？你在不同的人面前展现不同的自己，不是因为虚伪，而是因为每一种都是真实的你。这种灵活性既是天赋也是诅咒：你最自由，但也最难找到能跟上你所有面向的伴侣。不过你对此似乎并不焦虑。',
+    tags:['switch 双面','fluid 流动','adaptive 适应性强','curious 好奇','undefined-by-design 天生不设限'],
+    rarity:'较稀有 · 约 8% 的测试者'
+  },
+  '感官诗人':{
+    desc:'以身体为语言的人。对你来说，权力结构只是背景，感官体验才是你真正的主角。你是那种极其擅长用身体去感受和理解世界的人——皮肤上的每一个触感、温度的每一次变化，都能在你内心激起完整的旋律。你的属性高度感官化和性化，而你可能对这种天赋浑然不自知。',
+    tags:['sexual 感官化','sensation-first 感官优先','erotic 性化','non-hierarchical 非层级','body-focused 身体导向'],
+    rarity:'较常见 · 约 10% 的测试者'
+  },
+  '空灵者':{
+    desc:'在关系中寻找深度理解的人。你对权力动态和身体刺激的兴趣都不算强烈，但你迷恋的是那种极少数人才能给你的「被完全看见和理解」的感觉。你需要的是情感深度——那种彼此之间不需要语言、不需要框架就能同频共振的默契。这种需求看似简单，但能满足你的人，比你想象的要少得多。',
+    tags:['ace-coded 无性化倾向','emotional 情感导向','soft 柔和','connection-first 联结优先','rare-need 稀有需求'],
+    rarity:'稀有 · 约 6% 的测试者'
+  },
+  '烈焰核':{
+    desc:'极其罕见的双向极端者。你同时渴望给予和承受，而且两边都要到极致。这在理论上是矛盾的——大多数人只能深刻理解其中一侧，但你是个例外。你内部住着一场持续的张力，这种矛盾让你成为一个极其难以被满足的人，同时也让你拥有了一种极其罕见的存在密度。遇见你，是幸运还是挑战，取决于对方。',
+    tags:['sadist 施虐','masochist 受虐','hard 极端','both-extremes 双向极端','rare-duality 稀有二元'],
+    rarity:'极稀有 · 约 3% 的测试者'
+  },
+  '观察者':{
+    desc:'正在觉醒的探索者。你目前对这些维度还没有形成强烈的固定偏好——但这不是缺乏，而是一种珍贵的开放。你正处于认识自己欲望的早期阶段，一切都是可能的。愿意认真思考这些问题本身，已经是很多人一辈子都不会迈出的那一步。你的属性地图还在展开，而未来的可能性比你现在能想象的要宽广得多。',
+    tags:['curious 好奇','exploring 探索中','open 开放','early-stage 早期','no-fixed-type 未定型'],
+    rarity:'约 8% 的测试者'
+  }
+};
+
+// ─────────────────────────────────────────────────
+// MATCHES — 最佳搭配 & 化学反应
+// ─────────────────────────────────────────────────
+const MATCHES = {
+  '命令者':{
+    match:'献祭者',
+    matchDesc:'你的绝对支配需要一份同样极致的臣服来接住。献祭者不是被动服从，而是清醒地交出自己——这种深度恰好能填满你对权力的渴望，而你的精准控制也能让Ta感到安全。',
+    chemistry:[
+      {name:'顺从者',text:'你需要的是深度，顺从者需要的是选择权——你们可能因为信任建立得慢而错过彼此，但一旦建立，会非常稳定。'},
+      {name:'宠物',text:'你会觉得宠物太「轻」，但Ta的撒娇和依赖感能软化你很少展示的另一面。适合作为轻松的次要关系。'},
+      {name:'双面刃',text:'两个都想掌控的人碰到一起，要么是一场权力的角力游戏，要么互相发现对方切换时的脆弱。张力极高，但也极度危险。'},
+      {name:'烈焰核',text:'两团火撞在一起。你们都追求极致，但方向可能冲突——谁能先放下控制权，谁就赢了。非常刺激但不太可持续。'}
+    ]
+  },
+  '献祭者':{
+    match:'命令者',
+    matchDesc:'你甘愿交出的一切，需要一个能稳稳接住的人。命令者的磁场和精准直觉恰好是你需要的——不是每个人都配得上你的臣服，但Ta值得。',
+    chemistry:[
+      {name:'驯服师',text:'驯服师用心理引导而非强力控制，这种温柔的方式可能让你感到被真正「读懂」——但也可能让你觉得不够极致。'},
+      {name:'守护者',text:'守护者太温柔了，你可能觉得不够有冲击力。但如果你也在寻找安全感，这种庇护可能恰好是你需要的疗愈。'},
+      {name:'荣主与利刃',text:'双向深度的灵魂共振——你们都能理解对方在权力两极的体验。但两个人都太深了，谁来「接地」？'},
+      {name:'受难者',text:'你们都渴望承受，但你是交出权力，Ta是接受感官。你们之间会产生一种奇妙的共情，但结构性上不太互补。'}
+    ]
+  },
+  '荣主与利刃':{
+    match:'荣主与利刃',
+    matchDesc:'最罕见的情况：遇到另一个荣主与利刃。你们能在同一瞬间从支配者和臣服者的视角理解彼此，这种双频共振是任何其他组合都无法企及的。这是可遇不可求的灵魂级匹配。',
+    chemistry:[
+      {name:'命令者',text:'你能在Ta面前切换到臣服模式，而Ta正好需要深度服从——但当你的支配欲也升起时，冲突就来了。需要极高的默契来协调。'},
+      {name:'献祭者',text:'你既能给Ta极致的支配体验，也能在某个瞬间与Ta交换位置——这种流动性可能让Ta感到迷惑也可能着迷。'},
+      {name:'双面刃',text:'两个都追求两侧极致的人。你们在一起的场景可能像一场精密的即兴演出——精彩，但需要极强的沟通来避免失控。'},
+      {name:'烈焰核',text:'双向极端的碰撞。你们是彼此的镜像，也是最危险的存在——因为你们都太理解对方了，没有任何一方能轻松占据主导。'}
+    ]
+  },
+  '驯服师':{
+    match:'顺从者',
+    matchDesc:'你的心理掌控需要一颗有思想的臣服之心来回应。顺从者的「有选择性臣服」意味着Ta的服从是深思熟虑后的主动选择——这恰好是你最欣赏的品质，而你的引导能力也能让Ta自愿交出更多。',
+    chemistry:[
+      {name:'宠物',text:'宠物需要的是关注和温暖，你擅长的是框架和引导。你们可以在「规矩中的温柔」这个甜蜜点上找到共鸣。'},
+      {name:'献祭者',text:'Ta的臣服比顺从者更深，但可能超越了你的控制风格——你用心理引导，Ta要的是灵魂级的交付。你可能接不住Ta的深度。'},
+      {name:'混沌体',text:'混沌体拒绝被定义，而你最擅长定义。这像一场有趣的博弈——你能驯服一个不设限的灵魂吗？大概率不能，但过程会很有启发性。'},
+      {name:'空灵者',text:'你对权力结构的掌控力可能让空灵者感到被「看穿」。你们之间可能产生一种安静但深刻的联结——不靠感官，靠理解。'}
+    ]
+  },
+  '顺从者':{
+    match:'驯服师',
+    matchDesc:'你需要的是一个值得信任、有洞察力的上位者，而不是一个只会下命令的人。驯服师用理解和引导来行使权力，这种风格恰好对应你的「选择性臣服」——一旦确认对方够格，你的交付会非常彻底。',
+    chemistry:[
+      {name:'守护者',text:'守护者的温柔控制可能让你感到安全和被珍视，但可能缺少你内心深处渴望的那种权力落差感。适合作为长期稳定关系。'},
+      {name:'命令者',text:'Ta的掌控力足够强，但风格可能太直接。你需要的是信任建立的过程，而Ta可能觉得这个过程太慢。但如果跨过了，会很深刻。'},
+      {name:'仪式师',text:'仪式师的庄重感和框架感可能恰好击中你对「值得交付的人」的标准。但Ta的 Ace 倾向可能让你觉得缺少某种温度。'},
+      {name:'感官诗人',text:'你们的关系可能更多建立在感官共鸣而非权力动态上。适合那些你想要放松、不需要深层次权力交出的时刻。'}
+    ]
+  },
+  '猎手':{
+    match:'受难者',
+    matchDesc:'你迷恋的「当下的反应」需要一个能真正承受你给予的强度的人。受难者在承受中找到完整感，而你正是那个能让Ta抵达那个深处的人——你们之间的感官同频是非常罕见的。',
+    chemistry:[
+      {name:'沉默者',text:'沉默者的承受力极强但表达极少，这可能让你感到挫败——你需要在反应中找到满足感，而Ta不太会给。但如果你追求的是「深度」而非「反馈」，这是一种安静但极端的组合。'},
+      {name:'感官诗人',text:'两个都以身体为语言的人。你们的互动可能是一场纯粹的感官对话——不需要权力架构，不需要角色扮演，只需要触觉和直觉。'},
+      {name:'宠物',text:'宠物承受不了你的强度，但你们可以在轻量级的感官互动中找到甜蜜点。Ta的撒娇反应可能会让你想「加码」。'},
+      {name:'烈焰核',text:'烈焰核也想给予强度，你们可能争夺「施予者」的位置——或者发现一种交替的节奏。极不稳定但极其精彩。'}
+    ]
+  },
+  '受难者':{
+    match:'猎手',
+    matchDesc:'你需要一个专注、精准、能读懂你身体反应的给予者。猎手的全部注意力都在「当下」，而你在承受中找到的完整感恰好需要一个这样全神贯注的见证者。你们之间的默契不需要语言。',
+    chemistry:[
+      {name:'命令者',text:'命令者会同时给予权力压迫和感官刺激，这种双重强度可能让你过载——但也可能正是你隐秘渴望的。'},
+      {name:'沉默者',text:'你们之间可能产生一种安静的共情——Ta理解你在承受中寻找的东西。但你们都需要一个给予者，结构性上不太匹配。'},
+      {name:'献祭者',text:'你们都渴望深度，但方向不同——你追求感官极限，Ta追求权力交付。你们可以在「极限信任」这个交叉点上找到共鸣。'},
+      {name:'双面刃',text:'双面刃可以切换到施予者模式来满足你，但也可能在你最沉浸的时候突然要求你反过来——这种突兀感会让你非常不适。'}
+    ]
+  },
+  '双面刃':{
+    match:'荣主与利刃',
+    matchDesc:'你需要一个能跟上你所有面向的人。荣主与利刃同样在权力光谱上自由穿行，你们之间的切换不需要解释——一个眼神就够了。这是唯一能让你不用压抑任何一面的匹配。',
+    chemistry:[
+      {name:'混沌体',text:'两个流动的灵魂碰在一起，像两团水银。你们的关系永远不会无聊，但也永远不会稳定——每一次互动都是全新的编排。'},
+      {name:'命令者',text:'当你在支配模式时Ta是完美的接收者，但你切换到臣服模式时，Ta可能跟不上你的节奏。需要提前沟通好「切换信号」。'},
+      {name:'献祭者',text:'你的支配面能满足Ta，但你的臣服面会让Ta困惑——Ta选择臣服是为了深度交付，不是为了让对方也变成臣服者。'},
+      {name:'烈焰核',text:'两个都追求两侧极致的人。你们在一起的场景可能像一场精密的即兴演出——精彩，但需要极强的沟通来避免失控。'}
+    ]
+  },
+  '守护者':{
+    match:'宠物',
+    matchDesc:'你天生擅长提供安全和庇护，而宠物最需要的就是持续的关注和被珍视的感觉。你们的互动不需要强烈的权力落差，只需要温柔的存在感和恰到好处的掌控——你们会让彼此感到「这就是家」。',
+    chemistry:[
+      {name:'顺从者',text:'顺从者的清醒和选择性意味着Ta的服从更有分量。你可能需要更多的时间来建立Ta的信任，但一旦建立，联结会非常深厚。'},
+      {name:'空灵者',text:'你们都追求深度联结而非强烈刺激。你们的关系可能像一条安静的河流——外表平静，底下暗流涌动。'},
+      {name:'观察者',text:'你恰好是观察者在探索阶段最需要的存在——安全、耐心、不施压。你们可能共同成长出一段非常独特的关系。'},
+      {name:'感官诗人',text:'感官诗人追求的感官强度可能超出了你的舒适区，但Ta也可能教会你，温柔的掌控和感官体验并不冲突。'}
+    ]
+  },
+  '宠物':{
+    match:'守护者',
+    matchDesc:'你需要的是被珍视和持续的关注，守护者恰好是最擅长给出这些的人。Ta的存在感本身就是一种安全感——你不需要剧烈的刺激，只需要知道有人在那里，温柔而坚定地陪着你。',
+    chemistry:[
+      {name:'驯服师',text:'驯服师会给你规矩和框架，而你恰好需要一些边界来感到安全。在「温柔的规则」中，你们可以找到一种甜蜜的节奏。'},
+      {name:'仪式师',text:'仪式师的庄重感可能让你觉得自己被赋予了某种特殊的意义——「你是被选中的」。但Ta的 Ace 倾向可能让你在感官层面感到饥渴。'},
+      {name:'命令者',text:'命令者的气场太强了，你可能偶尔享受这种强烈感，但长期下来会觉得跟不上Ta的节奏。更适合偶尔的深度场景。'},
+      {name:'混沌体',text:'混沌体的不确定性可能让你焦虑——你需要稳定感，而Ta天生不设限。但如果你也愿意偶尔被带出舒适区，会是一段有趣的经历。'}
+    ]
+  },
+  '仪式师':{
+    match:'空灵者',
+    matchDesc:'你们都是为少数人的灵魂而存在的。仪式师用秩序和框架编织权力之美，空灵者在深度理解中寻找归属。你们之间的互动不需要感官或性的参与——一个精心搭建的仪式框架，一段被完全读懂的沉默，就是你们之间最完整的语言。',
+    chemistry:[
+      {name:'顺从者',text:'顺从者的有选择性臣服与你的框架感形成完美的契合——Ta会选择服从你的规则，而你会用仪式感让这种服从变得庄重而神圣。'},
+      {name:'献祭者',text:'献祭者的交付深度可能超出你的仪式框架能承载的——你需要的是美学秩序，Ta需要的是灵魂级的交付。张力很大。'},
+      {name:'驯服师',text:'两个都喜欢心理掌控的人。你们可能会互相欣赏对方的方法论，但实际互动中，谁来搭建框架、谁来遵守？'},
+      {name:'沉默者',text:'沉默者在你构建的仪式中承受极限——你的庄重框架为Ta提供了一个安全的容器。但Ta的极度内向可能让你觉得缺少回应。'}
+    ]
+  },
+  '沉默者':{
+    match:'猎手',
+    matchDesc:'你需要一个不会要求你表达、但能在沉默中读懂你的人。猎手的全部注意力都在当下——Ta不需要你说话，Ta只需要观察你的身体反应。你的沉默对Ta来说不是障碍，而是一份值得专注研究的深度。',
+    chemistry:[
+      {name:'仪式师',text:'仪式师构建的框架感可能给你一个安全的容器来承受极限。你们之间的互动可能像一场无声的仪式——极端安静，极端深刻。'},
+      {name:'受难者',text:'你们都能理解在承受中寻找的东西，但你们都需要一个给予者。结构性上不太互补，但作为同好交流会非常有深度。'},
+      {name:'命令者',text:'命令者的气场可能太大，让你感到无处遁形。但如果你能在Ta的掌控下放下最后的防备，那可能是你从未体验过的释放。'},
+      {name:'空灵者',text:'你们都是极度内向的人。你们之间的联结可能不需要任何场景——一个眼神、一次沉默中的同频，就够了。但这真的是 BDSM 关系吗？也许你们的答案都是「是」。'}
+    ]
+  },
+  '混沌体':{
+    match:'双面刃',
+    matchDesc:'你需要一个同样能在所有角色间自由切换的人。双面刃和你一样追求两侧体验，但Ta的强度更高、更聚焦。你们在一起像一场没有剧本的即兴演出——每一幕都不同，每一幕都可能成为经典。',
+    chemistry:[
+      {name:'荣主与利刃',text:'你们是同类中的不同版本。荣主与利刃更有结构感，你更自由流动。你们可能互相吸引也可能互相觉得对方「太有框架/太没框架」。'},
+      {name:'观察者',text:'观察者的开放性可能让你觉得终于有人不试图定义你。你们可以一起探索，在彼此身上发现新的可能性。'},
+      {name:'感官诗人',text:'感官诗人不太在意权力结构，这反而可能给你最大的自由度——你们可以在感官和角色的无限排列组合中找到乐趣。'},
+      {name:'守护者',text:'守护者的稳定性可能是你最需要的锚。但你的不设限可能让Ta焦虑——Ta需要可预期性，而你的本质是不可预期。'}
+    ]
+  },
+  '感官诗人':{
+    match:'猎手',
+    matchDesc:'你需要一个能用感官语言与你对话的人。猎手的全部存在都是为了那个当下——你的皮肤、你的呼吸、你身体的每一个微小反应。你们之间的互动不需要权力结构来驱动，纯粹的身体直觉就能把你们带到很远的地方。',
+    chemistry:[
+      {name:'受难者',text:'你们都以身体为核心语言。你们之间的互动可能是一场纯粹的双向感官对话——没有角色，没有框架，只有触觉和反应。'},
+      {name:'双面刃',text:'双面刃的强度可能超出你的舒适区，但Ta的两侧切换能力意味着你可以同时是给予者和接受者。适合那些想要探索极限的夜晚。'},
+      {name:'宠物',text:'宠物需要的情感温度你可能给得不够——你更关注身体感受而非情感连接。但你们的轻度互动可能非常甜蜜。'},
+      {name:'沉默者',text:'沉默者和你一样追求深度，但Ta走的是内心维度，你走的是身体维度。你们之间可能产生一种有趣的互补——Ta带你看内心，你带Ta看身体。'}
+    ]
+  },
+  '空灵者':{
+    match:'仪式师',
+    matchDesc:'你需要的是一种被完全看见和理解的感觉，而仪式师的框架感和对秩序的敬畏恰好能给你这种「被认真对待」的安全感。你们之间的关系不依赖感官或性的强度，而是建立在一种更深层的共振上——对方的存在本身就是意义。',
+    chemistry:[
+      {name:'守护者',text:'守护者的温柔庇护可能给你最深的安全感。你们的关系可能安静得不像 BDSM，但彼此都能感受到那种独特的联结。'},
+      {name:'顺从者',text:'顺从者的清醒和深度可能与你在情感层面产生强烈共鸣。你们可能发现权力动态反而是次要的——理解才是核心。'},
+      {name:'观察者',text:'你们都处于一种开放和探索的状态。你们可以一起慢慢发现彼此——不需要急，不需要定义，让联结自然生长。'},
+      {name:'沉默者',text:'两个极度内向的人。你们之间的联结可能不需要任何场景——一个眼神、一次沉默中的同频，就够了。但这真的是 BDSM 关系吗？也许你们的答案都是「是」。'}
+    ]
+  },
+  '烈焰核':{
+    match:'烈焰核',
+    matchDesc:'几乎没有人能接住你的全部，除了另一个烈焰核。你们都是双向极端者——同时渴望给予和承受到极致。你们之间的互动可能像一场失控的化学反应，既危险又美丽。只有彼此才能真正理解这种矛盾带来的张力。',
+    chemistry:[
+      {name:'荣主与利刃',text:'你们都是双向深度，但荣主与利刃更有结构感，而你更原始。你们之间可能产生强烈的共鸣，也可能因为都太极端而互相消耗。'},
+      {name:'猎手',text:'猎手的感官专注力能满足你接受极限的需求，但你给予极限的欲望可能让Ta感到压力。你们需要非常明确的「谁给谁受」的协议。'},
+      {name:'双面刃',text:'双面刃同样追求两侧极致，但Ta的强度可能不如你。你可能觉得Ta不够极致，Ta可能觉得你太危险。但这种张力本身就是一种化学反应。'},
+      {name:'受难者',text:'你能给Ta想要的极限承受体验，但当你自己也需要切换到承受端时，Ta接不住。适合单向的施予关系，不适合双向。'}
+    ]
+  },
+  '观察者':{
+    match:'守护者',
+    matchDesc:'你正处于探索阶段，最需要的是一个安全、耐心、不会给你压力的引导者。守护者恰好拥有这些品质——Ta不会急，不会施压，只是在那里，等你准备好再慢慢打开。你可能在这段关系中发现自己真正的偏好。',
+    chemistry:[
+      {name:'混沌体',text:'混沌体的自由和开放可能让你大开眼界——原来关系可以是这样的。但Ta的不可预测性也可能让你感到不安。适合作为探索期的伙伴。'},
+      {name:'感官诗人',text:'感官诗人可能教会你用身体去感受世界，这可能是你从未尝试过的维度。适合从感官入手的温和探索。'},
+      {name:'空灵者',text:'你们都不急于定义关系的形式。你们可以慢慢建立联结，在没有框架的情况下发现彼此。'},
+      {name:'顺从者',text:'顺从者的清醒和反思能力可能让你觉得被理解——你们都重视思考，都愿意慢慢来。可能是非常好的朋友甚至更多。'}
+    ]
+  }
+};
+
+// ─────────────────────────────────────────────────
+// API CONFIG
+// ─────────────────────────────────────────────────
+const API_BASE = ''; // 留空=不上报；部署云函数后填入如 https://xxx.tcloudbase.com
+
+// ─────────────────────────────────────────────────
+// ARCHETYPE INSIGHTS — 深度解读
+// ─────────────────────────────────────────────────
+const INSIGHTS={
+'命令者':{meaning:'命令者并不意味着蛮横或专制。你的核心特质是对秩序和掌控的天然感知——你能一眼看到局势的脉络，知道该由谁来推动、往哪个方向推动。你的支配欲来源于对「确定感」的需求——当一切在你的掌控之下，你才感到安全和自在。施虐倾向是你行使权力的感官语言，用身体的反馈来确认你与对方之间的权力契约。',daily:['在工作中你自然而然地承担领导和决策角色','面对混乱或不确定的情境，你的第一反应是「我来整理」','在社交场合你会不自觉地掌控谈话的节奏和方向','遇到问题你倾向直接给出解决方案','你对细节有很强的掌控欲'],partnerMatch:{ideal:'需要一个能深刻臣服、同时保持独立思考的伴侣。盲目服从不会让你满足——你需要对方是因为信任和欣赏而交出控制权。',compatible:['献祭者','顺从者','宠物'],caution:['双面刃','荣主与利刃']},tips:['注意区分「支配」和「控制」的边界','你的伴侣可能不敢直接表达不满，定期主动询问','在场景之外也要给对方决策空间','aftercare 是你建立深层联结的机会'],explore:['尝试在场景中留出更多空间给对方','探索心理控制的维度','挑战自己偶尔扮演接受者','学习 RACK/SSC 安全框架']},
+'献祭者':{meaning:'献祭者不是「软弱的人」。你的臣服是一种高度自觉的选择——你清醒地知道自己在做什么。你的臣服来源于对深度联结的渴望——通过把一切都交出去，你才能真正感到「被接住」。这种能力极其罕见，因为大多数人要么无法交出控制权，要么交出是被迫的。',daily:['在信任的关系中你愿意为对方做很多','你有一个只对极少数人开放的内心世界','面对值得信赖的人，你会展现出完全不同于日常的柔软','你不太擅长拒绝别人','你需要很长时间才能对一个人建立足够深的信任'],partnerMatch:{ideal:'需要一个气场足够强、洞察力足够深、值得你全部信任的人。你的交付是沉甸甸的，不是谁都能稳稳接住。',compatible:['命令者','驯服师','荣主与利刃'],caution:['观察者','混沌体']},tips:['你的信任门槛高是对的，不要因为孤独而降低标准','在臣服中也要保留说「不」的能力','注意区分「牺牲」和「主动选择臣服」','高信任需求意味着你需要更多时间和空间'],explore:['探索不同类型的臣服——心理臣服到感官臣服','尝试在不那么深的场景中表达自己的需求','研究「brat」角色——也许你内心有更叛逆的一面','信任自己在权力动态之外也足够强大']},
+'荣主与利刃':{meaning:'你是极其罕见的双向深度者。你在两侧都走到很深的位置——这意味着你能同时理解支配的重量和臣服的释放。你的关系模式超越了简单的上下位，更接近于灵魂层面的契约：彼此成就，彼此归属，共同创造一种普通关系里不存在的联结密度。',daily:['你的性格中有强烈的矛盾性','在不同的人面前你可能是完全不同的存在','你对关系的要求极高，宁缺毋滥','你能在极短时间内判断一个人是否值得深入','日常看起来很平和，但内心深处有张力在流动'],partnerMatch:{ideal:'几乎只有另一个荣主与利刃才能真正跟上你的全部面向。你们之间的切换不需要解释——一个眼神就够了。',compatible:['荣主与利刃','命令者','献祭者'],caution:['观察者','空灵者']},tips:['你最大的风险是「太多太快」','在切换角色时需要明确的信号机制','不要因为在两侧都有能力就觉得自己不需要选择','内心的矛盾性需要被正视和接纳'],explore:['研究 TPE 和 consent 框架的高级应用','探索建立清晰的「角色时段」','记录不同面向的触发条件和转换节点','寻找专业社群或导师']},
+'驯服师':{meaning:'你的权力不来自力量或压迫，而来自一种罕见的洞察力。你能看到对方内心深处的运作机制——知道哪句话会让人安定，哪个规则会让人自愿服从。你的控制是润物细无声的，像水一样渗透。你不是在「训练」一个人——你是在为对方搭建一个Ta自己都不曾意识到的、让人安心的框架。',daily:['你天生擅长读懂别人的情绪和需求','你对人的理解力让你在沟通中占据天然优势','面对固执的人，你有足够的耐心','你可能对心理学有天然的兴趣','你不靠命令让人做事，而是引导和暗示'],partnerMatch:{ideal:'需要一个有思想的臣服者——Ta的服从是因为深思熟虑后选择了信任你。',compatible:['顺从者','宠物','空灵者'],caution:['烈焰核','混沌体']},tips:['心理洞察力是强大的工具，务必谨慎使用','适时留一些空间和神秘感','引导不等于替人做决定','注意保持适当的张力和新鲜感'],explore:['深入学习行为心理学','尝试将心理控制与物理约束结合','探索 consensual non-consent','挑战自己使用更直接的控制方式']},
+'顺从者':{meaning:'你的臣服不是软弱的产物，而是智慧和选择的结晶。你不是对谁都服从——你有很高的标准。这种「清醒的臣服」比无条件的服从珍贵得多，因为它的底色不是卑微，而是信任。你清楚地知道自己的价值，所以你只把最柔软的部分交给真正值得的人。',daily:['你是一个有原则的人，不容易被打动','在信任的关系中展现出截然不同的柔软','你需要大量时间来评估一个人是否值得信任','你对背叛的容忍度极低','你在日常中保持独立，只有在对的人面前才会切换'],partnerMatch:{ideal:'需要一个有洞察力、有耐心、值得信赖的上位者。驯服师的引导风格恰好对应你的需求。',compatible:['驯服师','守护者','仪式师'],caution:['混沌体','观察者']},tips:['高信任门槛在保护你，但也可能让你错过值得尝试的人','在关系中也要练习表达自己的需求','找到「不完全臣服」的平衡点','信任是一步步建立的'],explore:['尝试在信任度不完美的情况下小步练习放手','探索不同强度的服从','研究 aftercare 的重要性','参加信任建立的工作坊']},
+'猎手':{meaning:'你对权力架构不感兴趣，你迷恋的是那个当下——手落下时对方身体微妙的反应，凝视让对方颤抖的那个瞬间。你是极度专注的施予者。感官是你的语言，你是那种能用双手、用眼神、用呼吸来表达一切的人。',daily:['你是一个专注的人，做事时不容易被打断','你对身体和触觉有天然的敏感度','你在乎过程远多于结果','你可能对需要用手来感受的活动有天赋','面对喜欢的事物你会投入百分之百的注意力'],partnerMatch:{ideal:'需要一个能真正承受你给予的强度、并在承受中给你反馈的人。受难者在承受中找到的完整感恰好需要你这样的专注见证者。',compatible:['受难者','感官诗人','沉默者'],caution:['守护者','观察者']},tips:['别忘了场景之外的关心和陪伴','在场景中要定期检查对方的状态','学会「收力」——不是每个场景都需要全力施为','主动营造安全的沟通氛围'],explore:['学习不同的感官刺激技术','探索感官剥夺的维度','尝试将专注力与心理层面的互动结合','研究人体敏感区域和解剖学知识']},
+'受难者':{meaning:'你在接受高强度刺激时，感受到的不是痛苦，而是一种独特的完整感。这不是因为你不够强大——恰恰相反，能承受那种强度本身就意味着极强的内在力量。你的承受力是一种被低估的力量——能在风暴中心保持清醒的人，比制造风暴的人更罕见。',daily:['你有很强的身体耐受力和意志力','你在压力下反而更加清醒和冷静','你可能对极限活动有天然的兴趣','你在情感上不轻易展露脆弱','别人觉得不可思议的事对你可能只是日常挑战'],partnerMatch:{ideal:'需要一个专注、精准、能读懂你身体反应的给予者。猎手的全部注意力都在「当下」。',compatible:['猎手','命令者','双面刃'],caution:['观察者','宠物']},tips:['「承受一切」不等于「应该承受一切」——学会使用安全词','高强度体验后的 emotional drop 是真实存在的','主动告诉对方真实感受','在关系层面也需要表达脆弱的能力'],explore:['找到自己的「最佳区间」','探索感官剥夺与高强度刺激的结合','学习身体安全和风险管理','将承受体验转化为创造性表达']},
+'双面刃':{meaning:'你既迷恋支配的快感，也渴望臣服的释放，而且两边都追求高浓度。你不会被一种角色困住——不是因为摇摆不定，而是因为你的欲望光谱比大多数人宽得多。能跟得上你的人不多，但一旦遇到，会是极其深刻的联结。',daily:['你的性格中有明显的两面性','你对「非此即彼」的分类方式感到不适','你可能在生活中也展现多面性','别人可能觉得你「难捉摸」','你最大的困扰是很少有人能理解你的全部'],partnerMatch:{ideal:'需要一个同样能在权力光谱上自由穿行的人。荣主与利刃是最理想的匹配。',compatible:['荣主与利刃','混沌体','双面刃'],caution:['顺从者','献祭者']},tips:['两侧切换需要明确的信号和节奏','不要因为「我什么都可以」就忽略真实偏好','两侧都追求高强度意味着能量消耗很大','对伴侣坦诚你的多面性'],explore:['发展一套自己的「切换仪式」','探索同时体验两侧的场景设计','寻找 Switch 友好的社群和资源','记录不同面向的触发条件和转换节奏']},
+'守护者':{meaning:'你不靠压迫来行使权力，你靠的是存在感。你的伴侣在你身边会感到一种极其深沉的安全感。这种控制比任何命令都更有效，因为你不需要强迫，对方就会自然而然地依赖你。你是那种让臣服者甘愿停留的人——不是因为走不了，而是因为不想走。',daily:['你是朋友心中的可靠存在','你不张扬，但你的存在本身就让人感到安定','你擅长在不动声色中照顾别人','你对「被需要」有天然的满足感','你可能不太擅长表达自己的需求'],partnerMatch:{ideal:'需要一个温柔、依赖性较强的伴侣。宠物最需要的就是持续的关注和被珍视。',compatible:['宠物','顺从者','观察者'],caution:['烈焰核','双面刃']},tips:['不要让温柔变成「不会拒绝」的陷阱','适当增加强度可能带来意外惊喜','防止对方过度依赖你','注意自己的情绪消耗'],explore:['尝试增加不可预测的元素','探索规则和仪式的运用','学习更多关于 aftercare 的知识','挑战自己在特定场景中扮演更强势的角色']},
+'宠物':{meaning:'你喜欢服从，但有自己的节奏——不是压抑的、卑微的，而是带着一点顽皮、一点主动、一点恰到好处的撒娇。你需要的是持续的关注和被珍视的感觉。你看起来很好懂，但你的情感需求其实非常精细，只有真正用心的人才能完全读懂你。',daily:['你在亲密关系中表现得温暖、依赖、有撒娇的天赋','你对被忽视有很深的敏感','你可能有一个精心维护的外表','你喜欢明确的关系定位','你在被宠爱时表现得最好'],partnerMatch:{ideal:'需要一个擅长提供安全感和持续关注的人。守护者恰好是最擅长给出这些的人。',compatible:['守护者','驯服师','仪式师'],caution:['猎手','烈焰核']},tips:['撒娇是天赋但不要让它成为唯一的沟通方式','找到关注和独立之间的平衡','你的承受强度可能比你以为的更大','不要因为害怕失去关注就一味迁就'],explore:['探索「宠物空间」的心理状态','尝试在服从中加入更多主动性','研究不同的身份标记和象征物','拓展你的承受范围']},
+'仪式师':{meaning:'你天生有一种对秩序和庄重感的迷恋——规则对你来说不是束缚，而是美学。每一个指令、每一次框架的搭建，都像是精心编排的乐章。你对性的需求很低，因为权力本身给你的满足感已经足够。你是那种把支配升华为艺术的人。',daily:['你对仪式感和规则有天然的热情','你在意「过程」远超「结果」','你对性的兴趣相对较低','你可能对涉及「秩序之美」的领域有天然共鸣','你的审美标准很高'],partnerMatch:{ideal:'需要一个能欣赏和融入你构建的仪式框架的人。空灵者在深度理解中寻找归属。',compatible:['空灵者','顺从者','沉默者'],caution:['感官诗人','混沌体']},tips:['给对方留有「不完美」的空间','低性化需求可能让伴侣感到饥渴——坦诚沟通','规则是为了增强体验，不是为了束缚','学会欣赏「足够好」而不是永远追求「完美」'],explore:['研究不同文化中的权力仪式','探索将多感官元素融入仪式框架','尝试设计「渐进式仪式」','记录你构建的最佳仪式框架']},
+'沉默者':{meaning:'你在强烈的感官体验中寻找的不是快感，而是某种平时无法抵达的内心深处。你接受极限，但不为表演，不为炫耀——你是为自己而承受。你的快感来源比性更深层。你极其内向，极少有人能真正看懂你。你不是冷漠，你只是在沉默中处理着比大多数人强烈得多的感受。',daily:['你是一个极其内向的人','你不擅长表达情感，但不代表你没有','你可能对写作或艺术有独特天赋','你在人群中经常是安静的观察者','你对性的兴趣较低'],partnerMatch:{ideal:'需要一个不会要求你表达、但能在沉默中读懂你的人。猎手不需要你说话。',compatible:['猎手','仪式师','空灵者'],caution:['感官诗人','宠物']},tips:['偶尔的开口表达会让伴侣感到安心','学会至少一个简单的反馈信号','提前和对方约定好 aftercare 方式','允许自己在安全的人面前不完美'],explore:['探索非语言反馈方式','尝试结合创造性表达来处理深层体验','研究冥想和身体觉察练习','在极度信任的环境中逐步打开表达边界']},
+'混沌体':{meaning:'你可能尝试过很多角色，而你的结论是——为什么只选一个？每一种都是真实的你。这种灵活性既是天赋也是诅咒：你最自由，但也最难找到能跟上你所有面向的伴侣。不过你对此似乎并不焦虑——自由本身就是你的核心价值观。',daily:['你的兴趣和偏好经常变化','你可能同时在很多不同方向做事','你对「标签」有天然的不耐','你的社交面可能很广，但深度联结极少','你不害怕变化和未知'],partnerMatch:{ideal:'需要一个同样能在所有角色间自由切换的人。双面刃和你一样追求两侧体验但更有结构感。',compatible:['双面刃','荣主与利刃','感官诗人'],caution:['仪式师','守护者']},tips:['偶尔的承诺和确定性不会扼杀你的自由','不要让伴侣来替你做选择——你也需要表达偏好','频繁切换可能让对方不安全——找到节奏','自由不等于不负责'],explore:['建立探索日志，逐渐找到核心偏好','与不同的同好交流','挑战自己在一段时间内聚焦于一个方向','将流动性转化为创造性表达']},
+'感官诗人':{meaning:'对你来说，权力结构只是背景，感官体验才是你真正的主角。你是那种极其擅长用身体去感受和理解世界的人——皮肤上的每一个触感、温度的每一次变化，都能在你内心激起完整的旋律。你的属性高度感官化和性化，你可能对这种天赋浑然不自知。',daily:['你对触觉、温度、气味和声音有天然的敏感度','你可能对美食、音乐、按摩有强烈追求','你在意的不是「谁主导」，而是「感受好不好」','你的身体语言比语言更有表现力','你可能对某些材质有特殊偏好'],partnerMatch:{ideal:'需要一个能用感官语言与你对话的人。猎手的全部存在都是为了那个当下。',compatible:['猎手','受难者','双面刃'],caution:['仪式师','空灵者']},tips:['不要忽视关系中的情感和精神层面','高度性化可能让不太性化的伴侣感到压力','探索不同感官体验时注意安全和卫生','学会「关闭」感官——持续的过度刺激可能导致麻木'],explore:['系统性探索不同感官维度','学习感官剥夺与感官放大的技巧','将感官体验与其他创造性活动结合','研究不同文化中的感官哲学']},
+'空灵者':{meaning:'你在关系中寻找的不是权力、不是感官、不是性——而是那种极少数人才能给你的「被完全看见和理解」的感觉。你的属性地图上没有突出的高峰，但这不是缺失，而是一种指向——指向那个唯一的核心需求：被真正理解。能满足你的人比你想象的要少得多。',daily:['你对人际关系的质量要求极高','你不太在意外在的权力动态或感官刺激','你在人群中经常感到孤独','你可能对文学或哲学有天然兴趣','你的情感世界极其丰富但很少向外展示'],partnerMatch:{ideal:'需要一个同样追求深度理解和联结的人。仪式师的框架感可能给你「被认真对待」的安全感。',compatible:['仪式师','守护者','观察者'],caution:['猎手','感官诗人']},tips:['高情感需求不是弱点，但需要找到表达方式','不要因为追求深度就拒绝所有不完美的关系','你可能表现得太冷淡——学会适当展示温度','被理解的前提是愿意展示自己'],explore:['探索「情感臣服」的维度','参加有深度交流的小型聚会','研究不同的亲密关系模式','通过写作来表达你的内在世界']},
+'烈焰核':{meaning:'极其罕见的双向极端者。你同时渴望给予和承受到极致，这在理论上是矛盾的——但你是个例外。你内部住着一场持续的张力，这种矛盾让你成为一个极其难以被满足的人，同时也让你拥有了一种极其罕见的存在密度。遇见你，是幸运还是挑战，取决于对方。',daily:['你的内心有一种持续的张力感','你对「普通」几乎没有兴趣','你可能有过让人觉得矛盾的经历','你的情绪强度很高，很少处于「中间状态」','你的存在密度本身就很有冲击力'],partnerMatch:{ideal:'几乎只有另一个烈焰核才能接住你的全部。你们之间的互动可能像一场失控的化学反应。',compatible:['烈焰核','荣主与利刃','命令者'],caution:['观察者','宠物']},tips:['不要因此就降低标准或压抑自己','追求极致意味着更高的风险——学会在极限和安全之间找到平衡','给伴侣足够的空间和选择权','极端体验后的恢复期可能比你以为的更长'],explore:['系统学习 RACK 框架——你需要比常人更高的安全意识','探索如何在双向极端中建立清晰的角色分配','寻找能与你同频的高级社群或导师','研究创伤知情护理和情感调节技巧']},
+'观察者':{meaning:'你目前对这些维度还没有形成强烈的固定偏好——但这不是缺乏，而是一种珍贵的开放。你正处于认识自己欲望的早期阶段，一切都是可能的。愿意认真思考这些问题本身，已经是很多人一辈子都不会迈出的那一步。不需要着急定义自己——最好的地图是在旅行中逐渐清晰的。',daily:['你对这些话题有好奇但还没有明确偏好','你可能最近才开始认真思考这个问题','你倾向于先观察和学习','你对权力动态和人际互动有敏锐的观察力','你的开放性是珍贵的天赋'],partnerMatch:{ideal:'目前最适合你的是一个安全、耐心、不会给你压力的引导者。守护者恰好拥有这些品质。',compatible:['守护者','混沌体','感官诗人'],caution:['烈焰核','荣主与利刃']},tips:['不要因为没有强烈偏好就觉得自己不正常','避免因为好奇就急于尝试高强度场景','找一个你信任的人比找一个完美匹配更重要','允许自己改变和进化'],explore:['广泛阅读和学习——理论先于实践','参加入门级的线上社群','从最轻度的体验开始','记录你的每次体验和感受']}
+};
+
+// ─────────────────────────────────────────────────
+// DIM INSIGHTS — 维度个性化解读（5档）
+// ─────────────────────────────────────────────────
+const DIM_INSIGHTS={
+d:{label:'支配 Dominant',levels:[{max:20,t:'你在关系中几乎没有支配倾向。让掌控的感觉对你来说并不吸引。'},{max:40,t:'你有轻微的支配倾向，通常不会主动寻求控制。'},{max:60,t:'你具备一定的支配能力，在某些场景下会自然展现。'},{max:80,t:'支配是你关系中重要的组成部分。你有很强的领导意识和决策能力。'},{max:101,t:'支配是你的核心属性。你天生具有磁场般的掌控力。'}]},
+s:{label:'服从 Submissive',levels:[{max:20,t:'你在关系中几乎没有服从倾向。让出控制权对你不太有吸引力。'},{max:40,t:'你有轻微的服从倾向，只在特定安全情境下才会浮现。'},{max:60,t:'你有明显的服从倾向，在信任的人面前愿意让出控制权。'},{max:80,t:'服从是你关系中核心的需求之一。通过交出控制权获得安全感和满足感。'},{max:101,t:'服从是你的核心属性。你天生渴望交出控制权，在被支配的状态下找到完整的自我。'}]},
+sad:{label:'施虐 Sadist',levels:[{max:20,t:'你对施予感官刺激没有特别兴趣。'},{max:40,t:'你对施虐有轻微的兴趣，但这不是你的主动偏好。'},{max:60,t:'你有一定程度的施虐倾向，在某些场景下享受给予感官刺激的过程。'},{max:80,t:'施虐是你关系中重要的表达方式。对方的反应是你满足的核心来源。'},{max:101,t:'施虐是你的核心语言。你天生就知道如何给予精准、有层次的感官刺激。'}]},
+mas:{label:'受虐 Masochist',levels:[{max:20,t:'你对承受感官刺激没有特别兴趣。'},{max:40,t:'你有轻微的受虐倾向，可能在特定信任条件下愿意尝试。'},{max:60,t:'你能从承受中度感官刺激中获得一定满足。'},{max:80,t:'受虐是你关系中重要的组成部分。你从高强度承受中获得独特的完整感。'},{max:101,t:'承受是你的核心语言。你在极限体验中找到的完整感是别人无法理解的。'}]},
+sw:{label:'双面 Switch',levels:[{max:20,t:'你有非常明确固定的角色偏好，几乎不会考虑切换。'},{max:40,t:'你偶尔会好奇另一种角色，但偏好基本固定。'},{max:60,t:'你有一定的灵活性，可能在不同伴侣或场景下有不同角色倾向。'},{max:80,t:'你是明显且有能力的双面者，能在不同角色间自如切换。'},{max:101,t:'你是纯粹的自由流动者——角色对你来说不是标签而是选择。'}]},
+pi:{label:'权力深度 Power',levels:[{max:20,t:'你对权力动态的兴趣很轻，更倾向于平等关系。'},{max:40,t:'你喜欢一定程度的权力落差，但把它限定在特定时间和场景内。'},{max:60,t:'权力动态是你关系中重要的元素，但不一定需要 24/7。'},{max:80,t:'你追求深度的权力动态，权力关系占据核心位置。'},{max:101,t:'你追求极致的权力深度——TPE 可能是你的方向。'}]},
+si:{label:'感官强度 Sensation',levels:[{max:20,t:'你对感官刺激的需求很低。轻柔的触感和心理层面互动更适合你。'},{max:40,t:'你偏好轻度到中度的感官体验。'},{max:60,t:'你有明显的感官偏好，能在中度到较强度的刺激中获得满足。'},{max:80,t:'你追求强烈的感官体验。强度的存在感是你需要的。'},{max:101,t:'极限感官是你追求的——强度本身就是存在感的确认。'}]},
+sex:{label:'性化度 Sexual',levels:[{max:20,t:'你的属性几乎不带性色彩。权力动态和感官体验本身就是目的。你可能倾向 Ace。'},{max:40,t:'你有轻度的性化倾向，但非性层面更能吸引你。'},{max:60,t:'性的成分和非性成分大致相当。两者可以结合也可以分开。'},{max:80,t:'性化是你属性中的重要组成部分。'},{max:101,t:'你的属性高度性化——没有性元素的 BDSM 对你来说意义大打折扣。'}]},
+ct:{label:'控制类型 Control',levels:[{max:20,t:'你倾向于用言语引导和心理暗示来行使控制。'},{max:40,t:'你的控制方式偏心理层面——规则和精神引导比物理约束更有效。'},{max:60,t:'你灵活使用心理和物理控制。'},{max:80,t:'你倾向于混合使用多种控制手段。'},{max:101,t:'你是全能型控制者——从心理暗示到物理约束，你都能精准运用。'}]},
+trust:{label:'信任需求 Trust',levels:[{max:20,t:'你进入场景的门槛很低，顺其自然就好。'},{max:40,t:'你需要基本的信任感，但不需要太多前戏。'},{max:60,t:'信任对你来说是重要的前提。你需要一定时间的了解和互动。'},{max:80,t:'你有很高的信任需求。深入的互动需要很厚的信任基础。'},{max:101,t:'信任是你的绝对前提——没有深厚信任，你不会迈出一步。'}]},
+excl:{label:'独占性 Exclusive',levels:[{max:20,t:'你对关系的开放性很包容。伴侣与其他人互动不会让你不安。'},{max:40,t:'你偏好开放但有规则的关系。'},{max:60,t:'你有中等程度的独占需求。'},{max:80,t:'你有较强的独占需求。'},{max:101,t:'你需要深度独占。伴侣与他人互动是你无法接受的。'}]},
+social:{label:'社交性 Social',levels:[{max:20,t:'你是极度私密的人。你的偏好完全属于你和伴侣之间的世界。'},{max:40,t:'你只愿意在匿名或安全的环境中与其他同好交流。'},{max:60,t:'你有适度的社交需求，可能愿意参加小型有组织的活动。'},{max:80,t:'你愿意在规则明确的社群环境中与其他同好交流。'},{max:101,t:'你非常社交化，享受与其他同好的交流。'}]},
+expr:{label:'情绪表达 Expression',levels:[{max:20,t:'你在场景中几乎是沉默的。所有感受都在内部消化。'},{max:40,t:'你偶尔会泄露一些声音或表情，但大部分时间保持沉默。'},{max:60,t:'你会自然地表达——呻吟、喘息都是你真实的反应。'},{max:80,t:'你在场景中情绪表达很丰富。'},{max:101,t:'你完全释放——不压抑任何声音和情绪。释放是你抵达深处的方式。'}]},
+aesthetic:{label:'审美取向 Aesthetic',levels:[{max:20,t:'你最被身份标记类元素吸引——项圈、手环、标签。'},{max:40,t:'你偏好结构美感——绳艺、束缚装置。'},{max:60,t:'你对多种审美维度都有兴趣。'},{max:80,t:'你最被材质和质感吸引——皮革、丝绸、金属。'},{max:101,t:'你最被叙事沉浸感吸引——完整的场景叙事，缺一不可。'}]},
+explr:{label:'探索意愿 Exploration',levels:[{max:20,t:'你的边界非常明确，不太愿意被引导突破舒适区。'},{max:40,t:'你有适度的探索意愿，但需要充分的准备和安全感。'},{max:60,t:'你愿意在信任的人面前探索边界。舒适区是流动的。'},{max:80,t:'你非常开放于探索新体验。突破舒适区本身就是你享受的过程。'},{max:101,t:'你不设边界——在信任的人面前，一切都可以是新的起点。'}]}
+};
+
+function getDimText(key,pct){
+  const dim=DIM_INSIGHTS[key];
+  if(!dim)return'';
+  for(const l of dim.levels){if(pct<l.max)return l.t;}
+  return dim.levels[dim.levels.length-1].t;
+}
+
+let answers = {};
+let currentTab = 'test';
+
+// ─────────────────────────────────────────────────
+// INIT
+// ─────────────────────────────────────────────────
+function init() {
+  renderQuestions();
+  const params = new URLSearchParams(window.location.search);
+  const r = params.get('r');
+  if (r) {
+    const data = safeDecodeResult(r);
+    if (data) showSharedResult(data);
+    else renderQuestions();
+  }
+}
+
+function renderQuestions() {
+  const c = document.getElementById('questions-container');
+  c.innerHTML = '';
+  Q.forEach((q, qi) => {
+    const block = document.createElement('div');
+    block.className = 'question-block';
+    block.id = 'qb-' + q.id;
+    const gridClass = ([33,35,46].includes(q.id)) ? 'gender-grid' : '';
+    block.innerHTML = `<div class="q-num">Q${qi+1} / 50</div><div class="q-text">${q.t}</div><div class="options ${gridClass}">${
+      q.o.map((opt, oi) => `<button class="opt-btn" id="opt-${q.id}-${oi}" onclick="pick(${q.id},${oi})">${opt}</button>`).join('')
+    }</div>`;
+    c.appendChild(block);
+  });
+}
+
+function pick(qid, oi) {
+  const q = Q.find(x => x.id === qid);
+  q.o.forEach((_, i) => {
+    const b = document.getElementById(`opt-${qid}-${i}`);
+    b.className = 'opt-btn';
+  });
+  const btn = document.getElementById(`opt-${qid}-${oi}`);
+  btn.className = `opt-btn sel${oi}`;
+  answers[qid] = oi;
+  updateProgress();
+  setTimeout(() => {
+    btn.scrollIntoView({behavior:'smooth', block:'center'});
+  }, 50);
+}
+
+function updateProgress() {
+  const done = Object.keys(answers).length;
+  const pct = Math.round(done / Q.length * 100);
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressLabel').textContent = `${done} / ${Q.length} 题已完成`;
+  document.getElementById('submitBtn').disabled = done < Q.length;
+}
+
+// ─────────────────────────────────────────────────
+// SCORING
+// ─────────────────────────────────────────────────
+function calcScores() {
+  let d=0,sr=0,sad=0,mas=0,sw=0,pi=0,si=0,sex=0,ct=0,trust=0;
+  let excl=0,social=0,expr=0,aesthetic=0,explr=0;
+  let gp={male:0,female:0,nb:0,any:0,cis:0};
+  Q.forEach(q => {
+    const oi = answers[q.id];
+    if (oi === undefined) return;
+    const s = q.sc;
+    if (s.d)   d   += s.d[oi]   || 0;
+    if (s.sr)  sr  += s.sr[oi]  || 0;
+    if (s.sad) sad += s.sad[oi] || 0;
+    if (s.mas) mas += s.mas[oi] || 0;
+    if (s.sw)  sw  += s.sw[oi]  || 0;
+    if (s.pi)  pi  += s.pi[oi]  || 0;
+    if (s.si)  si  += s.si[oi]  || 0;
+    if (s.sex) sex += s.sex[oi] || 0;
+    if (s.ct)  ct  += s.ct[oi]  || 0;
+    if (s.trust) trust += s.trust[oi] || 0;
+    if (s.excl)  excl  += s.excl[oi]  || 0;
+    if (s.social) social += s.social[oi] || 0;
+    if (s.expr)  expr  += s.expr[oi]  || 0;
+    if (s.aesthetic) aesthetic += s.aesthetic[oi] || 0;
+    if (s.explr) explr += s.explr[oi] || 0;
+    if (s.gp) {
+      const key = s.gp[oi];
+      if (key === 'any') gp.any += 2;
+      else if (key) gp[key] = (gp[key]||0) + 3;
+    }
+  });
+  const n = (v, max) => Math.min(100, Math.max(0, Math.round(v / max * 100)));
+  const dPct   = n(d,   21);
+  const sPct   = n(sr,  21);
+  const sadPct = n(sad, 21);
+  const masPct = n(mas, 21);
+  const swPct  = n(sw,  9);
+  const piPct  = n(pi,  13);
+  const siPct  = n(si,  5);
+  const sexPct = n(sex, 13);
+  const ctPct  = n(ct,  9);
+  const trustPct = n(trust, 9);
+  const exclPct = n(excl, 9);
+  const socialPct = n(social, 12);
+  const exprPct = n(expr, 9);
+  const aestheticPct = n(aesthetic, 9);
+  const explrPct = n(explr, 9);
+  const gpKeys = ['male','female','nb','any','cis'];
+  const gpMax  = Math.max(...gpKeys.map(k => gp[k]||0), 1);
+  const gpPct  = {};
+  gpKeys.forEach(k => gpPct[k] = Math.round((gp[k]||0)/gpMax*100));
+  return {dPct, sPct, sadPct, masPct, swPct, piPct, siPct, sexPct, ctPct, trustPct, exclPct, socialPct, exprPct, aestheticPct, explrPct, gpPct};
+}
+
+function getArchetype(sc) {
+  const {dPct, sPct, sadPct, masPct, swPct, piPct, siPct, sexPct, ctPct, trustPct} = sc;
+  const D=dPct>55, S=sPct>55, Sad=sadPct>55, Mas=masPct>55;
+  const Sw=swPct>50, HardPi=piPct>65, HardSi=siPct>60;
+  const Sexual=sexPct>60, Ace=sexPct<30;
+  const Mental=ctPct<40, Hybrid=ctPct>60;
+  const HighTrust=trustPct>65;
+  // 极稀有类型优先判定
+  if (Sad && Mas && HardSi) return '烈焰核';
+  if (D && S && piPct>70 && swPct>40) return '荣主与利刃';
+  if (D && HardPi && Ace)  return '仪式师';
+  if (Mas && HardSi && Ace)return '沉默者';
+  // 核心类型（结合控制类型区分）
+  if (D && Sad && !Sw)   return Mental ? '驯服师' : '命令者';
+  if (S && Mas && !Sw)   return HighTrust ? '献祭者' : '顺从者';
+  if (D && !Sad && !HardSi) return piPct>50?'驯服师':'守护者';
+  if (S && !Mas && !HardSi) return piPct>50?'顺从者':'宠物';
+  if (Sad && !D)         return '猎手';
+  if (Mas && !S)         return '受难者';
+  // Switch 类型
+  if (Sw && (HardPi||HardSi)) return '双面刃';
+  if (Sw)                return '混沌体';
+  // 感官/性化类型
+  if (Ace && !HardSi)    return '空灵者';
+  if (Sexual && !D && !S)return '感官诗人';
+  return '观察者';
+}
+
+// ─────────────────────────────────────────────────
+// SUBMIT & DISPLAY RESULT
+// ─────────────────────────────────────────────────
+function submitTest() {
+  const sc = calcScores();
+  const archName = getArchetype(sc);
+  displayResult(sc, archName, false);
+  reportResult(sc, archName);
+}
+
+// ─────────────────────────────────────────────────
+// DATA REPORT
+// ─────────────────────────────────────────────────
+function reportResult(sc, archName) {
+  if (!API_BASE) return;
+  const payload = {
+    version: 5, archetype: archName,
+    dimensions: {d:sc.dPct,s:sc.sPct,sad:sc.sadPct,mas:sc.masPct,sw:sc.swPct,pi:sc.piPct,si:sc.siPct,sex:sc.sexPct,ct:sc.ctPct,trust:sc.trustPct,excl:sc.exclPct,social:sc.socialPct,expr:sc.exprPct,aesthetic:sc.aestheticPct,explr:sc.explrPct},
+    genderPref: sc.gpPct, answers: answers,
+    meta: {userAgent:navigator.userAgent,screenWidth:window.innerWidth,timestamp:new Date().toISOString()}
+  };
+  const blob = new Blob([JSON.stringify(payload)],{type:'application/json'});
+  if(navigator.sendBeacon) navigator.sendBeacon(API_BASE+'/submit',blob);
+  else fetch(API_BASE+'/submit',{method:'POST',body:JSON.stringify(payload),keepalive:true}).catch(()=>{});
+}
+
+function displayResult(sc, archName, isShared) {
+  document.getElementById('page-test').classList.add('hidden');
+  const rp = document.getElementById('page-result');
+  rp.classList.remove('hidden');
+
+  if (isShared) document.getElementById('sharedBanner').classList.remove('hidden');
+  else document.getElementById('sharedBanner').classList.add('hidden');
+
+  document.getElementById('archetypeName').textContent = archName;
+  const arch = ARCHETYPES[archName] || ARCHETYPES['观察者'];
+  document.getElementById('archetypeDesc').textContent = arch.desc;
+
+  setTimeout(() => {
+    setBar('bar-d',      sc.dPct,   'val-d');
+    setBar('bar-s',      sc.sPct,   'val-s');
+    setBar('bar-sa',     sc.sadPct, 'val-sa');
+    setBar('bar-m',      sc.masPct, 'val-m');
+    setBar('bar-switch', sc.swPct,  'val-switch');
+    setBar('bar-pi',     sc.piPct,  'val-pi');
+    setBar('bar-si',     sc.siPct,  'val-si');
+    setBar('bar-sexual', sc.sexPct, 'val-sexual');
+    setBar('bar-ct',     sc.ctPct,  'val-ct');
+    setBar('bar-trust',  sc.trustPct,'val-trust');
+    setBar('bar-excl',   sc.exclPct, 'val-excl');
+    setBar('bar-social', sc.socialPct,'val-social');
+    setBar('bar-expr',   sc.exprPct, 'val-expr');
+    setBar('bar-aesthetic',sc.aestheticPct,'val-aesthetic');
+    setBar('bar-explr',  sc.explrPct,'val-explr');
+  }, 80);
+
+  // Gender pref tags
+  const gpC = document.getElementById('genderPrefTags');
+  gpC.innerHTML = '';
+  const gpLabels = {male:'偏好男性',female:'偏好女性',nb:'偏好非二元',any:'无性别偏好',cis:'顺性别偏好'};
+  const gpCls = {male:'tb',female:'tpk',nb:'tp',any:'tg',cis:'ty'};
+  const sorted = Object.entries(sc.gpPct).filter(([,v])=>v>25).sort((a,b)=>b[1]-a[1]).slice(0,3);
+  if (sorted.length === 0) {
+    gpC.innerHTML = '<span class="tag tg">无明显性别偏好</span>';
+  } else {
+    sorted.forEach(([k,v]) => {
+      const t = document.createElement('span');
+      t.className = `tag ${gpCls[k]}`;
+      t.textContent = `${gpLabels[k]}  ${v}%`;
+      gpC.appendChild(t);
+    });
+  }
+
+  // Archetype tags
+  const tC = document.getElementById('resultTags');
+  tC.innerHTML = '';
+  const tCls = ['tp','tpk','tr','tb','ty','tg'];
+  arch.tags.forEach((tag, i) => {
+    const t = document.createElement('span');
+    t.className = `tag ${tCls[i%tCls.length]}`;
+    t.textContent = tag;
+    tC.appendChild(t);
+  });
+
+  // Rarity
+  const rarityEl = document.getElementById('rarityLabel');
+  if (rarityEl && arch.rarity) {
+    rarityEl.innerHTML = `✦ ${arch.rarity}`;
+  }
+
+  // Share URL
+  const encoded = encodeResult(sc, archName);
+  const url = window.location.origin + window.location.pathname + '?r=' + encoded;
+  document.getElementById('shareUrl').value = url;
+
+  setTimeout(() => drawRadar(sc), 300);
+
+  // ── Insights rendering ──
+  const insight = INSIGHTS[archName];
+  const insightEl = document.getElementById('insightSection');
+  if (insight) {
+    insightEl.style.display = 'block';
+    document.getElementById('insightContent').innerHTML = `
+      <div style="margin-bottom:1.2rem">
+        <div style="font-size:.88rem;font-weight:700;color:var(--text);margin-bottom:.5rem">📖 这意味着什么</div>
+        <p style="font-size:.85rem;color:var(--muted);line-height:1.9">${insight.meaning}</p>
+      </div>
+      <div style="margin-bottom:1.2rem">
+        <div style="font-size:.88rem;font-weight:700;color:var(--text);margin-bottom:.5rem">📋 你可能的表现</div>
+        <ul style="font-size:.83rem;color:var(--muted);line-height:1.9;padding-left:1.2rem">${insight.daily.map(d=>'<li>'+d+'</li>').join('')}</ul>
+      </div>
+      <div style="margin-bottom:1.2rem">
+        <div style="font-size:.88rem;font-weight:700;color:var(--text);margin-bottom:.5rem">💘 适合怎样的伴侣</div>
+        <p style="font-size:.85rem;color:var(--muted);line-height:1.9;margin-bottom:.6rem">${insight.partnerMatch.ideal}</p>
+        <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+          ${insight.partnerMatch.compatible.map(c=>'<span class="tag tg">'+c+'</span>').join('')}
+          ${insight.partnerMatch.caution.map(c=>'<span class="tag tr">⚠ '+c+'</span>').join('')}
+        </div>
+      </div>
+      <div style="margin-bottom:1.2rem">
+        <div style="font-size:.88rem;font-weight:700;color:var(--text);margin-bottom:.5rem">⚡ 关系注意事项</div>
+        <ul style="font-size:.83rem;color:var(--muted);line-height:1.9;padding-left:1.2rem">${insight.tips.map(t=>'<li>'+t+'</li>').join('')}</ul>
+      </div>
+      <div>
+        <div style="font-size:.88rem;font-weight:700;color:var(--text);margin-bottom:.5rem">🧭 探索方向</div>
+        <ul style="font-size:.83rem;color:var(--muted);line-height:1.9;padding-left:1.2rem">${insight.explore.map(e=>'<li>'+e+'</li>').join('')}</ul>
+      </div>`;
+  }
+
+  // ── Dimension insights ──
+  const dimKeys=['d','s','sad','mas','sw','pi','si','sex','ct','trust','excl','social','expr','aesthetic','explr'];
+  const dimLabels={d:'支配',s:'服从',sad:'施虐',mas:'受虐',sw:'双面',pi:'权力深度',si:'感官强度',sex:'性化度',ct:'控制类型',trust:'信任需求',excl:'独占性',social:'社交性',expr:'情绪表达',aesthetic:'审美取向',explr:'探索意愿'};
+  const dimVals={d:sc.dPct,s:sc.sPct,sad:sc.sadPct,mas:sc.masPct,sw:sc.swPct,pi:sc.piPct,si:sc.siPct,sex:sc.sexPct,ct:sc.ctPct,trust:sc.trustPct,excl:sc.exclPct,social:sc.socialPct,expr:sc.exprPct,aesthetic:sc.aestheticPct,explr:sc.explrPct};
+  const dimEl=document.getElementById('dimInsightSection');
+  dimEl.style.display='block';
+  document.getElementById('dimInsightContent').innerHTML=dimKeys.map(k=>{
+    const pct=dimVals[k];
+    const txt=getDimText(k,pct);
+    return `<div style="margin-bottom:.8rem;padding-bottom:.8rem;border-bottom:1px solid var(--border)">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.3rem">
+        <span style="font-size:.82rem;font-weight:700;color:var(--text)">${dimLabels[k]}</span>
+        <span style="font-size:.78rem;font-weight:600;color:var(--accent)">${pct}%</span>
+      </div>
+      <p style="font-size:.8rem;color:var(--muted);line-height:1.7;margin:0">${txt}</p>
+    </div>`;
+  }).join('');
+
+  // ── Match & Chemistry ──
+  const mData = MATCHES[archName];
+  const matchEl = document.getElementById('matchSection');
+  const chemEl = document.getElementById('chemistrySection');
+  if (mData) {
+    // Best match
+    matchEl.style.display = 'block';
+    document.getElementById('matchContent').innerHTML = `
+      <div style="display:flex;align-items:center;gap:.8rem;margin-bottom:.6rem">
+        <span style="display:inline-block;padding:.4rem 1.2rem;background:linear-gradient(135deg,#7c3aed,#db2777);border-radius:99px;font-size:1.1rem;font-weight:800;color:#fff">${mData.match}</span>
+        <span style="font-size:.82rem;color:var(--muted)">与你最契合的属性</span>
+      </div>
+      <p style="font-size:.88rem;color:var(--text);line-height:1.8">${mData.matchDesc}</p>`;
+    // Chemistry
+    if (mData.chemistry && mData.chemistry.length) {
+      chemEl.style.display = 'block';
+      document.getElementById('chemistryContent').innerHTML = mData.chemistry.map(c => `
+        <div style="display:flex;gap:.6rem;align-items:flex-start;margin-bottom:.9rem">
+          <span style="flex-shrink:0;display:inline-block;padding:.2rem .6rem;background:var(--surface2);border:1px solid var(--border);border-radius:8px;font-size:.78rem;font-weight:700;color:var(--accent)">${c.name}</span>
+          <p style="font-size:.82rem;color:var(--muted);line-height:1.7;margin:0">${c.text}</p>
+        </div>`).join('');
+    }
+  }
+}
+
+function setBar(barId, pct, valId) {
+  const b = document.getElementById(barId);
+  if (b) b.style.width = pct + '%';
+  const v = document.getElementById(valId);
+  if (v) v.textContent = pct + '%';
+}
+
+// ─────────────────────────────────────────────────
+// RADAR
+// ─────────────────────────────────────────────────
+function drawRadar(sc) {
+  const canvas = document.getElementById('radarCanvas');
+  if (!canvas) return;
+  const dpr = window.devicePixelRatio || 1;
+  const displayW = Math.min(canvas.parentElement.clientWidth - 32, 320);
+  canvas.style.width = displayW + 'px';
+  canvas.style.height = displayW + 'px';
+  canvas.width = displayW * dpr;
+  canvas.height = displayW * dpr;
+  const ctx = canvas.getContext('2d');
+  ctx.scale(dpr, dpr);
+  const W = displayW, H = displayW;
+  const cx = W/2, cy = H/2, R = Math.max(40, W * 0.35);
+  ctx.clearRect(0, 0, W, H);
+  const dims = [
+    {label:'支配 Dominant',  val:sc.dPct/100,   color:'#7c3aed'},
+    {label:'施虐 Sadist',    val:sc.sadPct/100,  color:'#dc2626'},
+    {label:'权力深度 Power',  val:sc.piPct/100,   color:'#a855f7'},
+    {label:'控制类型 Ctrl',   val:sc.ctPct/100,   color:'#8b5cf6'},
+    {label:'感官强度 Sense',  val:sc.siPct/100,   color:'#ea580c'},
+    {label:'性化度 Sexual',  val:sc.sexPct/100,  color:'#5b21b6'},
+    {label:'信任需求 Trust',  val:sc.trustPct/100,color:'#0284c7'},
+    {label:'独占性 Exclusive',val:sc.exclPct/100, color:'#f43f5e'},
+    {label:'探索意愿 Explore',val:sc.explrPct/100,color:'#f59e0b'},
+    {label:'受虐 Masochist',  val:sc.masPct/100,  color:'#0284c7'},
+    {label:'服从 Submissive', val:sc.sPct/100,    color:'#db2777'},
+  ];
+  const N = dims.length;
+  const angle = i => (i/N)*Math.PI*2 - Math.PI/2;
+  const pt = (i, r) => [cx + Math.cos(angle(i))*r, cy + Math.sin(angle(i))*r];
+
+  // Grid rings
+  [.25,.5,.75,1].forEach(f => {
+    ctx.beginPath();
+    dims.forEach((_,i) => { const [x,y]=pt(i,R*f); i===0?ctx.moveTo(x,y):ctx.lineTo(x,y); });
+    ctx.closePath();
+    ctx.strokeStyle='rgba(0,0,0,0.07)'; ctx.lineWidth=1; ctx.stroke();
+  });
+  // Spokes
+  dims.forEach((_,i) => {
+    ctx.beginPath(); ctx.moveTo(cx,cy);
+    const [x,y]=pt(i,R); ctx.lineTo(x,y);
+    ctx.strokeStyle='rgba(0,0,0,0.09)'; ctx.lineWidth=1; ctx.stroke();
+  });
+  // Data shape
+  ctx.beginPath();
+  dims.forEach((d,i) => { const [x,y]=pt(i,R*d.val); i===0?ctx.moveTo(x,y):ctx.lineTo(x,y); });
+  ctx.closePath();
+  const gr = ctx.createRadialGradient(cx,cy,0,cx,cy,R);
+  gr.addColorStop(0,'rgba(124,58,237,0.3)'); gr.addColorStop(1,'rgba(219,39,119,0.05)');
+  ctx.fillStyle=gr; ctx.fill();
+  ctx.strokeStyle='#7c3aed'; ctx.lineWidth=2; ctx.stroke();
+  // Points & labels
+  dims.forEach((d,i) => {
+    const [x,y]=pt(i,R*d.val);
+    ctx.beginPath(); ctx.arc(x,y,4,0,Math.PI*2);
+    ctx.fillStyle=d.color; ctx.fill();
+    const [lx,ly]=pt(i,R+Math.max(16,W*0.075));
+    ctx.fillStyle='#64748b'; ctx.font=`${Math.max(9,W*0.03)}px system-ui`;
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText(d.label,lx,ly);
+  });
+  // Switch center
+  ctx.fillStyle='#d97706'; ctx.font=`bold ${Math.max(9,W*0.035)}px system-ui`;
+  ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.fillText('双面 Switch', cx, cy-7);
+  ctx.fillText(sc.swPct+'%', cx, cy+7);
+}
+
+// ─────────────────────────────────────────────────
+// SHARE / ENCODE / DECODE
+// ─────────────────────────────────────────────────
+function encodeResult(sc, archName) {
+  const data = {
+    v:5, d:sc.dPct, s:sc.sPct, sa:sc.sadPct, m:sc.masPct,
+    sw:sc.swPct, pi:sc.piPct, si:sc.siPct, sx:sc.sexPct,
+    ct:sc.ctPct, tr:sc.trustPct,
+    ex:sc.exclPct, so:sc.socialPct, ep:sc.exprPct,
+    ae:sc.aestheticPct, xr:sc.explrPct,
+    gp:sc.gpPct, a:archName
+  };
+  try { return btoa(unescape(encodeURIComponent(JSON.stringify(data)))); }
+  catch(e) { return ''; }
+}
+
+function safeDecodeResult(encoded) {
+  try { return JSON.parse(decodeURIComponent(escape(atob(encoded)))); }
+  catch(e) { return null; }
+}
+
+function showSharedResult(data) {
+  if (!data || !data.a) return;
+  const sc = {
+    dPct:data.d||0, sPct:data.s||0, sadPct:data.sa||0, masPct:data.m||0,
+    swPct:data.sw||0,
+    piPct:data.pi!==undefined ? data.pi : (data.i||0),
+    siPct:data.si||0, sexPct:data.sx||0,
+    ctPct:data.ct||0, trustPct:data.tr||0,
+    exclPct:data.ex||0, socialPct:data.so||0,
+    exprPct:data.ep||0, aestheticPct:data.ae||0, explrPct:data.xr||0,
+    gpPct:data.gp||{}
+  };
+  switchTab('test');
+  displayResult(sc, data.a, true);
+}
+
+// ─────────────────────────────────────────────────
+// COPY
+// ─────────────────────────────────────────────────
+function copyShareUrl() {
+  const input = document.getElementById('shareUrl');
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(input.value).then(() => flashCopied());
+  } else {
+    input.select(); document.execCommand('copy'); flashCopied();
+  }
+}
+function flashCopied() {
+  const btn = document.getElementById('copyBtn');
+  btn.textContent = '✓ 已复制'; btn.classList.add('copied');
+  setTimeout(() => { btn.textContent = '复制链接'; btn.classList.remove('copied'); }, 2000);
+}
+
+// ─────────────────────────────────────────────────
+// RETAKE
+// ─────────────────────────────────────────────────
+function retakeTest() {
+  answers = {};
+  document.getElementById('page-result').classList.add('hidden');
+  document.getElementById('page-test').classList.remove('hidden');
+  switchTab('test');
+  renderQuestions();
+  updateProgress();
+  window.scrollTo(0,0);
+  history.replaceState(null,'',window.location.pathname);
+}
+
+// ─────────────────────────────────────────────────
+// TABS
+// ─────────────────────────────────────────────────
+function switchTab(tab) {
+  currentTab = tab;
+  ['test','about','brand'].forEach(t => {
+    const btn = document.getElementById('tab-' + t);
+    if (btn) btn.classList.toggle('active', t === tab);
+    const page = document.getElementById('page-' + t);
+    if (page) {
+      if (t === tab) page.classList.remove('hidden');
+      else page.classList.add('hidden');
+    }
+  });
+  if (tab === 'test') {
+    const rp = document.getElementById('page-result');
+    if (!rp.classList.contains('hidden')) {
+      // result is showing, keep it
+    }
+  }
+}
+
+// ─────────────────────────────────────────────────
+// BOOT
+// ─────────────────────────────────────────────────
+init();
+</script>
+</body>
+</html>
